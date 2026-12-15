@@ -9,7 +9,6 @@ This settles the split graph case of D. Torcivia's *Conjecture 199* (Open Proble
 - [`paper/w199split.pdf`](paper/w199split.pdf) / [`w199split.tex`](paper/w199split.tex): the paper (12 pages). Small c = 3, …, 11 are checked by a short integer enumeration; c ≥ 12 is eliminated analytically by the same inequalities; κ = 1, 2 and the one-vertex graph are handled directly.
 - [`scripts/verify.py`](scripts/verify.py): the enumeration for Computational Fact 3 (standard library only; output in [`verify-output.txt`](scripts/verify-output.txt)).
 - [`lean/`](lean): a Lean 4 / Mathlib formalization. The main theorem is `Split199.wow199_split` in [`Final.lean`](lean/Final.lean); [`Audit.lean`](lean/Audit.lean) prints its type and axiom dependencies. [`Statements-A.md`](lean/Statements-A.md) … [`Statements-E.md`](lean/Statements-E.md) list every formalized statement by stage, and [`README.zh.md`](lean/README.zh.md) (Chinese) explains the model and how the final theorem is assembled.
-- [`CHANGES.md`](CHANGES.md) (Chinese): changes from the earlier draft.
 
 ## Reproducing
 

@@ -1,6 +1,6 @@
 # 分裂圖上的 Written on the Wall II 猜想 199
 
-[PDF](../paper/w199split.pdf) · [LaTeX](../paper/w199split.tex) · [修改清單](../CHANGES.md) · [計算事實 3](../scripts/verify.py) · [執行結果](../scripts/verify-output.txt)
+[PDF](../paper/w199split.pdf) · [LaTeX](../paper/w199split.tex) · [計算事實 3](../scripts/verify.py) · [執行結果](../scripts/verify-output.txt)
 
 主文的 c 是類別參數，k 是團的大小。對待證圖令 c=κ(G)。單點圖直接處理，κ=1,2 由附錄 A.3、A.4 的團大小上下界直接排除最小反例。對 3≤c≤11 逐一枚舉整數參數，對 c≥12 以同一組不等式解析消去。附錄 A 提供本證明所用的最小反例約化。
 
