@@ -22,38 +22,9 @@ cd Lean && lake update && lake exe cache get && lake env python3 check.py
 
 Tested with Lean 4.33.1 and Mathlib commit 0df444a360eaa60ab8c11dca51a86af692955474.
 
-## Earlier version: κ = 12, 13, 14 (`paper/`, `scripts/`)
+## Earlier version: κ = 12, 13, 14
 
-The first version of this repository (git tag `v1-kappa-12-14`) gave a computer-assisted proof for κ ∈ {12, 13, 14} only, using LP families with exact Farkas certificates. It is kept unchanged below.
-
-Computer-assisted proof that every split graph G with tree(G) ≤ κ(G) + 2 and κ(G) ∈ {12, 13, 14} has a Hamiltonian path.
-Here tree(G) is the order of a largest induced tree and κ(G) is the vertex connectivity.
-This settles three new cases of Open Problem 2 of D. Torcivia's *Conjecture 199* (split graphs with κ ≥ 12; κ ≤ 11 was done there).
-
-- `paper/w199split.pdf` / `.tex`: the full proof (20 pages).
-- `scripts/`: the computations (Python 3, numpy, scipy ≥ 1.9 with HiGHS).
-
-### Reproducing
-
-```
-cd scripts
-python3 region.py          # the (k,m) region: 69 / 82 / 99 pairs for κ = 12 / 13 / 14
-python3 ep2.py 12 zend     # Step-1 LP family (also 13, 14); prints the feasible survivors
-python3 ep2.py 12 A        # sub-case A LP family
-python3 zr.py 12           # sub-case B LP family
-python3 cert.py 12 zend    # exact rational Farkas certificate for every infeasible instance (modes zend, A, B)
-python3 allkill.py 12      # matches every feasible survivor to the theorem in the paper that eliminates it
-```
-
-Expected certificate counts (all certified, none failed):
-
-| κ | zend | LP-A | zr (B) |
-|---|---|---|---|
-| 12 | 3073 | 2476 | 3661 |
-| 13 | 4381 | 3602 | 5143 |
-| 14 | 6509 | 5459 | 7507 |
-
-`allkill.py` prints `UNKILLED: []` for κ = 12, 13, 14.
+The first version of this repository gave a computer-assisted proof for κ ∈ {12, 13, 14} only. Its files are still in [`paper/`](paper) and [`scripts/`](scripts); the full description and reproduction steps are in the [README of tag `v1-kappa-12-14`](https://github.com/derek1403/Conjecture-199-split-graphs/tree/v1-kappa-12-14).
 
 ## Status
 
