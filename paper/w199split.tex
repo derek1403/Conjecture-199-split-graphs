@@ -1,895 +1,713 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm}
-\providecommand{\texorpdfstring}[2]{#1}
-
-\newtheorem{theorem}{Theorem}[section]
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{conjecture}[theorem]{Conjecture}
-\newtheorem{fact}[theorem]{Computational Fact}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
-\theoremstyle{remark}
-\newtheorem{remark}[theorem]{Remark}
-
-\newcommand{\fF}{\mathfrak{F}}
-\newcommand{\cO}{\mathcal{O}}
-\newcommand{\cS}{\mathcal{S}}
-\newcommand{\cR}{\mathcal{R}}
-\newcommand{\cT}{\mathcal{T}}
-\newcommand{\sd}{\mathbin{\triangle}}
-\newcommand{\tree}{\operatorname{tree}}
-
-\title{Conjecture 199 of \emph{Written on the Wall II}\\ for split graphs of connectivity 12, 13 and 14}
+\newcommand{\D}{\mathbin{\triangle}}
+\title{Induced trees and Hamiltonian paths in split graphs\\
+\large A proof of Conjecture 199 for all split graphs}
 \author{Pin-Chen Ye\\National Taiwan University}
 \date{}
-
 \begin{document}
 \maketitle
-
+\newtheorem{fact}[theorem]{Computational Fact}
 \begin{abstract}
-Conjecture 199 of \emph{Written on the Wall II} states that a connected graph $G$ with $\tree(G)\le\kappa(G)+2$ has a Hamiltonian path, where $\tree(G)$ is the largest order of an induced tree and $\kappa(G)$ the connectivity. For split graphs it was proved by Torcivia when $\kappa(G)\le 11$; the case $\kappa(G)\ge 12$ was left open. We prove the conjecture for split graphs with $\kappa(G)\in\{12,13,14\}$. The proof is computer-assisted. A structural analysis of a minimal counterexample, based on rotations of linear forests, reduces the problem to three finite families of linear programs. Every infeasible instance has an exact rational Farkas certificate, and the finitely many feasible parameter tuples are eliminated by hand.
+We prove the split graph case of Conjecture 199 of \emph{Written on the Wall II}.
+We give self-contained proofs of the bounds on minimal counterexamples
+used from Torcivia's work and apply Ye's alternating forest method. Two extremal choices are made in order. We first protect a shortest
+block with an end adjacent to the omitted point, allowing the universal vertex
+as such an end. We then maximize the number of nontrivial blocks outside it.
+A deletion argument gives two distinct ends on every outside block.
+Counting incidences at these ends and estimating the sum of row distances
+across a partition gives a uniform contradiction for connectivity at least twelve.
+For connectivities three through eleven the same necessary inequalities
+are inconsistent by a short integer enumeration. The clique bound obtained
+from the forest inequalities also settles connectivities one and two.
 \end{abstract}
 
 \section{Introduction}
+All graphs are finite, simple and undirected. A split graph admits a partition
+into a clique and an independent set. We write $\kappa(G)$ for vertex
+connectivity, with $\kappa(K_n)=n-1$, and $\operatorname{tree}(G)$ for the
+maximum order of an induced tree. Conjecture 199 in \emph{Written on the
+Wall II} \cite{WOW} asks whether $\operatorname{tree}(G)\le\kappa(G)+2$
+forces every connected graph to be traceable, that is, to have a Hamiltonian
+path. Torcivia \cite{T} proved this for split graphs of connectivity at most
+eleven and posed the remaining split graph case as Open Problem 2.
+Here we settle that case. The general conjecture remains outside the scope
+of this paper.
 
-For a graph $G$ let $\kappa(G)$ be its vertex connectivity and let $\tree(G)$ be the largest number of vertices of an induced subgraph of $G$ that is a tree. The following is Conjecture 199 of the list \emph{Written on the Wall II} of conjectures of the program Graffiti.pc \cite{WOW}.
-
-\begin{conjecture}\label{conj}
-If $G$ is a connected graph with $\tree(G)\le\kappa(G)+2$, then $G$ has a Hamiltonian path.
-\end{conjecture}
-
-A graph is \emph{split} if its vertex set is the union of a clique and an independent set, and \emph{traceable} if it has a Hamiltonian path. Torcivia \cite{T} studied Conjecture~\ref{conj} for split graphs. He showed that the hypothesis places $G$ in an explicitly defined class $\cS_\kappa$ (Section~\ref{sec:setting}), established strong restrictions on a smallest non-traceable member of $\cS_\kappa$, and deduced the conjecture for split graphs with $\kappa(G)\le 11$. The case of split graphs with $\kappa(G)\ge 12$ is Open Problem~2 of \cite{T}. Our result is the following.
-
-\begin{theorem}\label{thm:main}
-Every split graph $G$ with $\tree(G)\le\kappa(G)+2$ and $\kappa(G)\in\{12,13,14\}$ has a Hamiltonian path.
+\begin{theorem}\label{main}
+Let $G$ be a connected split graph. If every induced tree in $G$ has at most
+$\kappa(G)+2$ vertices, then $G$ has a Hamiltonian path.
 \end{theorem}
 
-The proof is computer-assisted in the sense made precise in Section~\ref{sec:comp}.
+Our starting point is the rotation method of the preliminary manuscript
+\cite{Y}. The key issue is that singleton paths contribute two free ends
+at the same vertex. Lemma~\ref{full} removes this obstruction and allows us
+to count distinct rows. The resulting finite check uses only integer arithmetic.
+Section~5 gives the complete scan and the analytic argument.
+Appendix~A proves the reductions that the two arguments share.
 
-\paragraph{Method.} Let $G$ be a non-traceable member of $\cS_\kappa$ with the fewest vertices, with clique $K$ and independent set $I$. Add a universal vertex $z$. For each $x\in I$ the graph $G-x$ is traceable, so $G+z-x$ has a Hamiltonian cycle. Deleting its clique edges leaves a spanning linear forest $F$ whose components (\emph{blocks}) have both ends in $K\cup\{z\}$. If $x$ is adjacent to ends of two different blocks, then $G$ is traceable (Lemma~\ref{lem:two}). We apply rotations in the sense of P\'osa \cite{Posa} to these forests. The proof has three parts.
-\begin{itemize}
-\item \emph{Step 1} (Section~\ref{sec:step1}): $z$ is never an end of a block; equivalently, every Hamiltonian path of $G-x$ has both ends in $I$.
-\item \emph{The orbit partition} (Section~\ref{sec:A}): the set $E\subseteq K$ of vertices that become ends under rotations and its complement $L$ give a rigid partition of $G$ with exact counts. If $x$ has no neighbour in $E$ (sub-case~A), counting degrees of the ``caps'' yields a contradiction.
-\item \emph{Sub-case B} (Section~\ref{sec:B}): if $x$ has a neighbour in $E$, we choose a shortest block with an end in $N(x)$ and run the same analysis on the remaining blocks.
-\end{itemize}
-In each part the conditions defining $\cS_\kappa$ give linear constraints on the numbers of points of each ``type'' $(\alpha,\beta)$, where $\alpha$ and $\beta$ count neighbours in the two parts of $K$. The resulting linear programs are infeasible for all but a short list of parameter tuples, and these are killed by further structural arguments. Sections~\ref{sec:forests}--\ref{sec:B} are uniform in $\kappa$; only the linear programs and the final lists are specific to $\kappa\in\{12,13,14\}$.
+\subsection*{Notation and reduction}
+Write $K$ for the clique, $I$ for the independent set, $k=|K|$, $m=|I|$.
+Call the vertices in $I$ points. Write $R_v=N(v)\cap I$ for $v\in K$.
+Write $N(S)=\bigcup_{x\in S}N(x)$ for $S\subseteq I$.
+For a fixed integer $c\ge1$ and $k\ge1$, work in the class $\mathcal S_c$ defined by
+\[
+ d(x)\ge c\ (x\in I),\qquad |R_v|\le c+1,\qquad |R_u\D R_v|\le c\ (u,v\in K).
+\]
+The hypothesis implies membership for $c=\kappa(G)$ by minimum degree,
+the star at $v$, and the induced tree on $\{u,v\}\cup(R_u\D R_v)$ for $u\ne v$.
+The singleton graph is immediate. We prove that every member of
+$\mathcal S_c$ is traceable for each $c\ge1$. Suppose otherwise and
+fix a nontraceable member of minimum order for this $c$.
+In Appendix~\ref{appendix} we reprove the following parts of
+Torcivia's Proposition \texttt{sp-range} \cite{T}.
+\begin{equation}\label{range}
+ 2c+1\le k\le4c-5,\quad c+2\le m\le k-1,\quad d(x)\le m-1\quad(x\in I).
+\end{equation}
+Lemma~\ref{rangelem} gives all these bounds except $k\le4c-5$.
+We defer that upper bound to Lemma~\ref{upper}, which uses the forest
+inequalities derived below through \eqref{rows}.
+Also $|N(S)|\ge |S|+1$ whenever $\emptyset\ne S\subseteq I$ and $N(S)\ne K$.
+Deleting a point preserves the class by Lemma~\ref{closed} since $m\ge2$.
+By minimality $G-x$ is therefore traceable for each point $x$.
 
-\section{Setting and inputs}\label{sec:setting}
+\section{Two extremal choices}
+Fix $x\in I$. Add a universal vertex $z$, put $K'=K\cup\{z\}$, and write
+$N'(y)=N(y)\cup\{z\}$ for points. As in \cite{Y}, take any spanning linear
+forest $F$ between $K'$ and $I\setminus\{x\}$ in which each point has degree two.
+One exists by closing a Hamiltonian path of $G-x$ through $z$ and deleting
+all edges inside $K'$. Its components, called blocks, are paths ending in $K'$,
+including singleton blocks. Put $s=k-m\ge1$. There are $s+2$ blocks by subtraction
+of $2(m-1)$ edges from $k+1+(m-1)$ vertices. An end is a clique vertex of forest degree at most one.
 
-\subsection{Split graphs and the class $\cS_\kappa$}
+\paragraph{Two-block observation.}
+In any such forest, ends in $N'(x)$ lie in at most one block. Otherwise orient
+two distinct blocks so that the first starts and the last finishes at such ends.
+Join all blocks in this order with the others in between, using clique edges,
+and close through $x$. Deleting $z$ from the resulting cycle contradicts
+nontraceability.
 
-A split graph $G$ always comes with a fixed partition $V(G)=K\sqcup I$ into a clique $K$ and an independent set $I$; we write $k=|K|$ and $m=|I|$. Vertices of $I$ are called \emph{points}. For $x\in I$, $N(x)\subseteq K$ is its neighbourhood and $d(x)=|N(x)|$. For $u\in K$ the \emph{row} of $u$ is $R_u=N(u)\cap I$. For $S\subseteq I$ and $U\subseteq K$, $N(S)=\bigcup_{x\in S}N(x)$ and $e(S,U)$ is the number of edges between $S$ and $U$.
+We use the following rotation. For an end $v$ and a point $y$ with $yv$ an edge of the augmented graph
+but absent from the forest, replace one forest edge $yu$ by $yv$. If $y,v$
+are in the same block, take $u$ toward $v$. In different blocks either choice
+is allowed. After deleting $yu$, vertices $y$ and $v$ are in distinct components, so the result is again an
+allowed forest and $u$ is an end. In the different-block case the piece at $u$
+is separate from the block now containing $v$.
+In particular $\{z\}$ is impossible as a block. If it occurred, by the two-block observation any $u\in N(x)$
+would have degree two, and rotating a forest neighbour of $u$ onto $z$ while
+dropping its edge to $u$ would give ends $u,z$ in distinct blocks, again violating that observation.
 
-\begin{definition}\label{def:S}
-Let $\kappa\ge 1$ be an integer. The class $\cS_\kappa$ consists of all split graphs such that
-\begin{itemize}
-\item[(a)] $d(x)\ge\kappa$ for every $x\in I$;
-\item[(b)] $|R_u|\le\kappa+1$ for every $u\in K$;
-\item[(c)] $|R_u\sd R_v|\le\kappa$ for all $u,v\in K$.
-\end{itemize}
-\end{definition}
+If any allowed forest has a block with an end in $N'(x)$, choose a shortest
+such block $P$ over all forests and fix it, including its edges. Write $h=1$
+in this case. Otherwise put $h=0$ and protect no block. Call the unprotected
+blocks outside blocks. Their number is
+\[
+ r=s+2-h.
+\]
+Consider all allowed forests retaining $P$ as a block when $h=1$.
+Fix one such forest and consider its orbit under rotations entirely outside
+$P$ (all rotations if $h=0$). Let $A$ be the union of the outside ends
+of the orbit members. By the two-block observation
+or the definition when $h=0$, $A\cap N'(x)=\emptyset$. In particular $z\notin A$.
+Put $B=K\setminus A$, $B'=B\cup\{z\}$, $p=|B|$, $e=|A|$, and
+\[
+ Q=\{y\in I:N(y)\subseteq B\},\qquad q=|Q|.
+\]
+Here $A$ is nonempty since $r\ge2$, and $N(x)\subseteq B$.
+Then $x\in Q$, $p\ge c$, and $1\le q\le p-1$ by strict Hall applied
+to $Q$ with $N(Q)\subseteq B\subsetneq K$.
+Hereafter a point sees a vertex if the two are adjacent in the augmented graph.
+All points on $P$ belong to $Q$. Indeed, if such a point sees an outside end
+in some forest retaining $P$, rotate it onto that end, cutting toward the
+chosen end of $P$ in $N'(x)$. The remaining prefix contradicts shortestness.
 
-Here $\kappa$ is a fixed number; it is not required to be the connectivity of the graph.
+Every rotation in the orbit changes edges
+only at clique vertices in $A$, since its new end is an outside end.
+Thus all edges at $B'$ are fixed. Each $y\in I\setminus Q$ has at least one
+forest neighbour in $A$ in every orbit member. In fact, take a member where
+an $A$-neighbour of $y$ is an outside end. Either the edge is used, or rotating
+onto that end exposes a forest neighbour of $y$ in $A$. The number of such
+neighbours is invariant by the fixed edges at $B'$.
 
-\begin{lemma}[{\cite[Lemma sp-translate]{T}}]\label{lem:translate}
-Let $G$ be a split graph with $\tree(G)\le\kappa(G)+2$. Then $G\in\cS_\kappa$ for $\kappa=\kappa(G)$.
+Call the points with one such neighbour caps, and those with two double points.
+Write $t$ for the number of double points. If $h=1$, every clique
+vertex of $P$ remains on that block throughout the orbit, so none belongs to
+$A$. Both ends of $P$ therefore belong to $B'$. Every vertex of $B'$ off
+$P$ has degree two, since an outside end would belong to $A$. For nontrivial
+$P$ the two distinct ends have degree one each. For singleton $P$ its unique
+vertex has degree zero. Either way the deficit from degree two is exactly two.
+If $h=0$, all of $B'$ has degree two. Thus the degree sum is $2(p+1)-2h$.
+Each of the $q-1$ points of $Q\setminus\{x\}$ contributes two, every cap
+contributes one, and double points contribute zero. The number of caps
+is therefore even. Denoting it by $2n$ gives $2(p+1)-2h=2(q-1)+2n$, whence
+\begin{equation}\label{counts}
+ n=p-q+2-h,\qquad m=q+2n+t,\qquad e=n+t+r .
+\end{equation}
+The last identity also follows by subtracting $p+r$ from $k$ using
+$r=k-m+2-h$ and $m=q+2n+t$.
+Fix a cap $y$ with forest neighbours $u\in B'$ and $v\in A$.
+Suppose it sees an outside end $a$. If $a$ is on another block, rotating
+onto $a$ while cutting $yu$ would expose $u$ as an outside end, contrary to
+$u\notin A$. If $a$ is on the same block towards $u$, then $a\ne u$ since
+$a\in A$. The edge $ya$ is unused and the required same-block cut is
+precisely $yu$, again impossible. In the third case $a$ is on the same block
+towards $v$, possibly $v$ itself. This direction leads to just one end.
+Thus each cap sees at most one outside end in each orbit member.
+
+\begin{lemma}\label{full}
+There is an orbit member with all $r$ outside blocks nontrivial.
 \end{lemma}
 \begin{proof}
-(a) Every vertex has degree at least $\kappa(G)$. (b) $\{u\}\cup R_u$ induces a star, a tree on $|R_u|+1\le\kappa+2$ vertices. (c) If $R_u\sd R_v\ne\emptyset$, then $\{u,v\}\cup(R_u\sd R_v)$ induces a tree (the edge $uv$ with pendant points), so $|R_u\sd R_v|+2\le\kappa+2$.
+Maximize the number of nontrivial outside blocks. Suppose a singleton outside
+block $v$ remains. Any point $y$ adjacent to $v$ is outside and differs from $x$.
+If either forest neighbour of $y$ were internal, rotating $y$ onto $v$ and
+cutting at that neighbour would leave two nontrivial paths in place of a
+singleton and a nontrivial path. Thus $y$ lies on a block $u\,y\,w$ with just
+one point. Either $u$ or $w$ can be made a singleton by exchanging it with $v$.
+
+Starting at this maximizer allow only these exchanges. They preserve maximality.
+Let $U$ consist of all outside singletons attainable in this way, identifying
+a singleton with its vertex, and put $Y=\bigcup_{v\in U}R_v$.
+We show that $U\cup Y$ is a union of complete starting blocks.
+At any reachable state, if $v$ is a singleton and $y\in R_v$, the
+preceding argument puts $y$ on a one-point block whose two ends both
+belong to $U$, since either can be exchanged with $v$.
+If $R_v=\emptyset$ there is no exchange at $v$ and this assertion is vacuous.
+
+Induct on the length of an exchange sequence. Initially each block is its
+own starting block. After any number of exchanges the singleton and
+one-point positions have the same form, with the same point in each
+one-point position, and every changed clique entry has both its initial
+and its current value in $U$. Indeed the next exchange swaps two entries
+in $U$, so the assertion persists whether either entry has changed
+previously or not. Other blocks are untouched. For each $y\in Y$, use a
+sequence witnessing a singleton neighbour of $y$. Both ends at its
+one-point position lie in $U$ at that time and hence initially as well.
+Conversely, any vertex in $U$ that was not initially a singleton was first
+moved out of a one-point position by an exchange whose point saw a
+singleton, so that point belongs to $Y$. These facts prove the assertion,
+also when $Y$ is empty.
+Consequently $G[U\cup Y]$ has a spanning path with ends in $U$, by joining
+these blocks in the clique (allow a singleton path).
+
+The remaining graph belongs to $\mathcal S_c$, since no remaining point loses
+a neighbour. Indeed $N(I\setminus Y)\subseteq K\setminus U\subsetneq K$
+by definition of $Y$ and nonemptiness of $U$. It contains $x$ and has a Hamiltonian path by minimality since $U$ is nonempty. Strict
+Hall on $I\setminus Y$ gives $|K\setminus U|\ge |I\setminus Y|+1$.
+If this path has a clique end, append the removed path there. Otherwise it has
+a clique-clique edge by the vertex counts, and we insert the removed path
+into that edge. Either construction is a contradiction.
 \end{proof}
 
-\begin{lemma}[{\cite[Lemma sp-closed]{T}}]\label{lem:closed}
-If $G\in\cS_\kappa$ and $x\in I$, then $G-x\in\cS_\kappa$.
-\end{lemma}
-\begin{proof}
-Deleting a point does not change the degree of any other point and does not increase $|R_u|$ or $|R_u\sd R_v|$.
-\end{proof}
-
-\subsection{The minimal counterexample}
-
-\begin{proposition}[{\cite[Prop.\ sp-range]{T}}]\label{prop:range}
-Let $G$ be a non-traceable member of $\cS_\kappa$ with the fewest vertices. Then:
-\begin{itemize}
-\item[(R1)] $k\ge 2\kappa+1$, and $k\le 4\kappa-5$ if $\kappa\ge3$;
-\item[(R2)] $\kappa+2\le m\le k-1$ and $2k\le 3m-3$; in particular $k\ge m+1$;
-\item[(R3)] $d(x)\le m-1$ for every $x\in I$;
-\item[(R5)] $G-x$ is traceable for every $x\in I$, and $|N(S)|\ge|S|+1$ for every non-empty $S\subseteq I$ with $N(S)\ne K$ (\emph{strict Hall condition}).
-\end{itemize}
-\end{proposition}
-
-Proposition~\ref{prop:range} is quoted from \cite{T}, which also contains a property (R4) that we do not use. The first half of (R5) is immediate from Lemma~\ref{lem:closed}. We reprove (R3) in Corollary~\ref{cor:R3}. The restrictions (R1), (R2) and the strict Hall condition are used as cited.
-
-\begin{lemma}[constrained Plotkin bound, {\cite{T}}]\label{lem:plotkin}
-Let $G\in\cS_\kappa$ with $m\ge1$ and $d(x)\le m-1$ for all $x\in I$. Then
+\section{Counting at the outside ends}
+Use Lemma~\ref{full}. There are $2r$ distinct outside ends, all in $A$.
+Together their rows contain at most $2n$ incidences from caps, none from $Q$,
+and at most $2rt$ from double points. Applying the degree lower bound first
+to the points other than double points and then to all points gives
 \begin{align}
-2m(k-\kappa)&\le k(k-1) &&\text{if } m\le k-\kappa+1,\label{eq:P1}\\
-2\bigl[m\kappa(k-\kappa)-\bigl((\kappa+1)k-\kappa m\bigr)(m+\kappa-k-1)\bigr]&\le \kappa k(k-1) &&\text{if } m> k-\kappa+1.\label{eq:P2}
+ c(m-t)&\le(c+1)(k-2r)+2n,\label{cap}\\
+ cm&\le(c+1)(k-2r)+2n+2rt.\label{all}
 \end{align}
-\end{lemma}
-\begin{proof}
-A point $x$ lies in exactly one of $R_u,R_v$ for exactly $d(x)(k-d(x))$ unordered pairs $\{u,v\}\subseteq K$. By (c),
+
+There is an extra restriction if $h=1$ and $p=c$. In this case every point
+of $Q$ sees all of $B'$. Take an ordinary clique end $v$ of $P$, which exists
+since $\{z\}$ is impossible. No cap sees $v$. Otherwise rotate it onto $v$
+cutting at its $B'$-neighbour. That neighbour and the opposite end of $P$
+(still $v$ for a singleton) would be ends in $N'(x)$ on different blocks, violating the two-block observation.
+Thus the cap counts on the rows of $B\setminus\{v\}$ are at most $c+1-q=n$,
+and on $A$ at most $c-q=n-1$ by comparison with $R_v$, which contains $Q$.
+Of the $e$ rows in $A$, the $2r$ outside ends contribute at most $2n$
+cap incidences in total by the cap property. The remaining $e-2r=n+t-r$
+rows by \eqref{counts} contribute at most $n-1$ each. Counting the caps gives
 \[
-\sum_{x\in I}d(x)\bigl(k-d(x)\bigr)=\sum_{\{u,v\}}|R_u\sd R_v|\le\kappa\binom k2 .
+ 2cn\le(c-1)n+(n-1)(n+t-r)+2n,
+ \qquad\text{so}\qquad (n-1)(t-r)\ge n(q-1).
 \]
-Put $\varphi(d)=d(k-d)$, so $\varphi(d)-\varphi(\kappa)=(d-\kappa)(k-\kappa-d)$. Every $d=d(x)$ satisfies $\kappa\le d\le m-1$. If $m-1\le k-\kappa$, then $\varphi(d)\ge\varphi(\kappa)$ for all such $d$, so $m\kappa(k-\kappa)\le\kappa k(k-1)/2$, which is \eqref{eq:P1}. Otherwise $k-\kappa-d\ge-(m+\kappa-k-1)$ with $m+\kappa-k-1>0$, hence $\varphi(d)\ge\varphi(\kappa)-(d-\kappa)(m+\kappa-k-1)$. By (b), $\sum_x(d(x)-\kappa)\le(\kappa+1)k-\kappa m$. Summing over $x$ gives \eqref{eq:P2}.
-\end{proof}
+In particular
+\begin{equation}\label{special}
+ h=1,\ p=c\quad\Longrightarrow\quad t\ge r.
+\end{equation}
 
-\begin{definition}\label{def:region}
-For an integer $\kappa$, the \emph{region} $\cR_\kappa$ is the set of pairs $(k,m)$ of positive integers that satisfy \textup{(R1)}, \textup{(R2)} and the inequality \eqref{eq:P1} or \eqref{eq:P2}, whichever applies.
-\end{definition}
-
-By Proposition~\ref{prop:range} and Lemma~\ref{lem:plotkin}, the pair $(k,m)$ of a fewest-vertex non-traceable member of $\cS_\kappa$ lies in $\cR_\kappa$. The region is finite and is enumerated by the script \texttt{region.py}; see Computational Fact~\ref{fact:region}.
-
-\subsection{A partition lemma}
-
-The next lemma is used three times, with three different partitions.
-
-\begin{lemma}[partition inequalities]\label{lem:partition}
-Let $G\in\cS_\kappa$ with $d(y)\le m-1$ for all $y\in I$. Let $K=E\sqcup L$ and $I=T\sqcup J$ with $E,L\ne\emptyset$ and no edge between $E$ and $J$. Put $p=|L|$, $\bar e=|E|$, $q=|J|$, $\delta=p-q$, and for $y\in T$
+\section{A cross-distance estimate}
+Set
 \[
-\alpha_y=|N(y)\cap L|,\qquad \beta_y=|N(y)\cap E|,\qquad c_y=\beta_y(p-\alpha_y)+\alpha_y(\bar e-\beta_y).
+ a=k-2c,\quad b=m-2c=a-s,\quad j=p-c,\quad w=e-p=a-2j,
+ \qquad D=(c+1)k-cm=k+cs .
 \]
-Then:
-\begin{itemize}
-\item[(i)] $\kappa\le\alpha_y+\beta_y\le m-1$ for all $y\in T$;
-\item[(ii)] $\sum_{y\in T}\alpha_y\le p+\kappa\delta$;
-\item[(iii)] $|R_e|\le\min\bigl(\kappa+1,\,1+2\kappa\delta/p\bigr)$ for every $e\in E$; hence $\sum_{y\in T}\beta_y\le \bar e\cdot\min(\kappa+1,1+2\kappa\delta/p)$;
-\item[(iv)] $\sum_{y\in T}c_y\le\kappa\bar e\delta$.
-\end{itemize}
-\end{lemma}
-\begin{proof}
-(i) holds because $\alpha_y+\beta_y=d(y)$. Since $N(J)\subseteq L$, (a) gives $e(J,L)\ge\kappa q$.
+Here $1\le a$, $j\ge0$, and the total excess $\sum_{y\in I}(d(y)-c)$
+is at most $D$. Put $L=\max(0,c-s-1)$. For each degree $d$ we have
+\[
+ d(k-d)=c(k-c)+(d-c)(k-c-d)\ge c(k-c)-L(d-c)
+\]
+since $d\le m-1$ by Lemma~\ref{rangelem}. Summing over all points counts the sum of distances over
+unordered pairs of rows. Therefore
+\begin{equation}\label{plot}
+ 0\ge 2mc(k-c)-2LD-ck(k-1)=ck(b-s-1)+2D\min(c,s+1).
+\end{equation}
+Indeed $L=c-\min(c,s+1)$, $m=k-s$ and $D=k+cs$.
+Since $ck>0$ and $D\min(c,s+1)>0$, we get $b<s+1$,
+hence $b\le s$ by integrality.
 
-(ii) By (b), $\sum_{y\in T}\alpha_y=\sum_{u\in L}|R_u|-e(J,L)\le(\kappa+1)p-\kappa q$.
-
-(iii) Let $e\in E$, $u\in L$. Since $R_e\cap J=\emptyset$, we have $R_u\cap J\subseteq R_u\setminus R_e$. So (c) gives $|R_e\setminus R_u|\le\kappa-|R_u\cap J|$, and (b) gives $|R_e\cap R_u|\le|R_u\setminus J|\le\kappa+1-|R_u\cap J|$. Hence $|R_e|\le 2\kappa+1-2|R_u\cap J|$. Averaging over $u\in L$ gives $|R_e|\le2\kappa+1-2\kappa q/p=1+2\kappa\delta/p$. The bound $\kappa+1$ is (b). Finally $\sum_T\beta_y=\sum_{e\in E}|R_e|$ because $R_e\subseteq T$.
-
-(iv) For $e\in E$, $u\in L$ the set $R_e\sd R_u$ is the disjoint union of $R_u\cap J$ and $(R_e\sd R_u)\cap T$, so $|(R_e\sd R_u)\cap T|\le\kappa-|R_u\cap J|$. A point $y\in T$ lies in $(R_e\sd R_u)$ for exactly $c_y$ pairs $(e,u)$. Summing over $E\times L$ gives $\sum_Tc_y\le\kappa\bar ep-\bar e\,e(J,L)\le\kappa\bar e\delta$.
-\end{proof}
-
-\begin{definition}[types and the base system]\label{def:base}
-Let $\kappa,m,p,\bar e,q$ be positive integers and $\delta=p-q$. A \emph{type} is a pair of integers $(\alpha,\beta)$ with $0\le\alpha\le p$, $1\le\beta\le\bar e$ and $\kappa\le\alpha+\beta\le m-1$; $\cT$ is the set of types and $c(\alpha,\beta)=\beta(p-\alpha)+\alpha(\bar e-\beta)$. The \emph{base system} $\mathfrak B(\kappa,m;p,\bar e,q)$ asks for real numbers $n_{\alpha,\beta}\ge0$, $(\alpha,\beta)\in\cT$, with
+For $y\notin Q$, let $\alpha,\beta$ be its degrees into $B,A$ respectively.
+Its contribution to distances over $B\times A$ equals
+\[
+ e\alpha+p\beta-2\alpha\beta
+ =\tfrac12 d(k-d)-\tfrac18w^2+
+ \tfrac12(\alpha-\beta+w/2)^2.
+\]
+Each point in $Q$ contributes $ed(y)\ge ec$, so their total is at least
+$ceq$. Each of the $pe$ distances is at most $c$. Multiplying by eight,
+discarding nonnegative squares, then using $k-c-d\ge-L$ and $d-c\ge0$, gives
 \begin{align*}
-\textstyle\sum n_{\alpha,\beta}&=m-q, &
-\textstyle\sum\alpha\, n_{\alpha,\beta}&\le p+\kappa\delta,\\
-\textstyle\sum\beta\, n_{\alpha,\beta}&\le\bar e\cdot\min(\kappa+1,1+2\kappa\delta/p), &
-\textstyle\sum c(\alpha,\beta)\,n_{\alpha,\beta}&\le\kappa\bar e\delta .
+ 8cpe&\ge8ceq+\sum_{y\notin Q}[4d(y)(k-d(y))-w^2]\\
+ &=8ceq+(m-q)[4c(k-c)-w^2]+4\sum_{y\notin Q}(d(y)-c)(k-c-d(y))\\
+ &\ge8ceq+(m-q)[4c(k-c)-w^2]-4L\sum_{y\notin Q}(d(y)-c)\\
+ &\ge8ceq+(m-q)[4c(k-c)-w^2]-4LD .
 \end{align*}
-\end{definition}
-
-In the situation of Lemma~\ref{lem:partition}, if every $y\in T$ has $\beta_y\ge1$, then the numbers $n_{\alpha,\beta}=|\{y\in T:(\alpha_y,\beta_y)=(\alpha,\beta)\}|$ solve $\mathfrak B(\kappa,m;p,\bar e,q)$.
-
-\subsection{Standing assumptions}
-
-From now on, $\kappa\ge3$ is a fixed integer and $G$ is a \emph{minimal counterexample}: a non-traceable member of $\cS_\kappa$ with the fewest vertices. Thus (a), (b), (c), (R3), (R5) hold and $k\ge m+1$. We add a new vertex $z$ adjacent to all vertices of $G$ and write $G^+=G+z$, $K'=K\cup\{z\}$, $N'(x)=N(x)\cup\{z\}$. Degrees $d(x)$ and rows $R_u$ always refer to $G$. Clearly $G$ is traceable if and only if $G^+$ is Hamiltonian. We say that a point $y$ \emph{sees} $v\in K'$ if $yv\in E(G^+)$.
-
-\section{Forests, rotations and the basic lemmas}\label{sec:forests}
-
-\begin{definition}\label{def:forest}
-For $x\in I$, let $\fF(x)$ be the set of spanning subgraphs $F$ of the bipartite graph of $G^+$ between $I\setminus\{x\}$ and $K'$ such that every component of $F$ is a path and every point of $I\setminus\{x\}$ has degree $2$ in $F$. The components are the \emph{blocks} of $F$; a block with one vertex is \emph{trivial}. An \emph{end} of $F$ is a vertex $v\in K'$ with $\deg_F(v)\le1$; it has $2-\deg_F(v)$ \emph{free slots}.
-\end{definition}
-
-Every block is a path with both ends in $K'$ and has exactly two free slots: one at each end of a non-trivial block, two at the vertex of a trivial block. Counting vertices minus edges, the number of blocks is
-\[
-f=(k+1)+(m-1)-2(m-1)=k-m+2\ \ge 3 .
-\]
-
-\begin{lemma}\label{lem:nonempty}
-$\fF(x)\ne\emptyset$ for every $x\in I$.
-\end{lemma}
-\begin{proof}
-By (R5), $G-x$ has a Hamiltonian path, so $G^+-x$ has a Hamiltonian cycle $C$. Since $I$ is independent, every point has two neighbours on $C$ in $K'$. Deleting from $C$ the edges inside $K'$ gives a member of $\fF(x)$.
-\end{proof}
-
-\begin{lemma}[two blocks]\label{lem:two}
-Let $x\in I$ and $F\in\fF(x)$. Then all ends of $F$ seen by $x$ belong to one block.
-\end{lemma}
-\begin{proof}
-Suppose $x$ sees an end $a$ of a block $A$ and an end $b$ of a block $B\ne A$. Let $a'$ be the other end of $A$ ($a'=a$ if $A$ is trivial), and define $b'$ likewise. Start at $x$, go to $a$, traverse $A$ to $a'$, traverse the remaining blocks other than $B$ in any order, each from one end to the other, then traverse $B$ from $b'$ to $b$ and return to $x$. Consecutive block ends are distinct vertices of the clique $K'$, so this is a Hamiltonian cycle of $G^+$. Then $G$ is traceable, a contradiction.
-\end{proof}
-
-\begin{definition}[rotation]\label{def:rot}
-Let $F\in\fF(x)$, let $a$ be an end of $F$, and let $y\ne x$ be a point that sees $a$ with $ya\notin F$. Let $u$ be an $F$-neighbour of $y$; if $y$ lies in the block of $a$, we require $u$ to lie on the path between $y$ and $a$. Then $F'=F-yu+ya$ is the \emph{rotation of $y$ onto $a$}, and $u$ is its \emph{new end}.
-\end{definition}
-
-\begin{lemma}\label{lem:rot}
-In Definition~\ref{def:rot}, $F'\in\fF(x)$ and $u$ is an end of $F'$. If $y$ is not in the block of $a$, then in $F'$ the vertex $u$ is an end of the piece cut off from the old block of $y$, and this piece is a block different from the block of $a$. If $y$ is in the block of $a$, that block keeps its vertex set and its end other than $a$, and $u$ becomes its second end. The inverse operation $F=F'-ya+yu$ is a rotation of $y$ onto $u$.
-\end{lemma}
-\begin{proof}
-In $F-yu$ the vertices $y$ and $a$ are in different components: this is clear if they were in different blocks, and otherwise $u$ separates them on the path. So adding $ya$ creates no cycle. The point $y$ keeps degree $2$, $a$ has degree at most $2$, and $u$ loses one edge. The description of the blocks follows. For the inverse, $u$ is an end of $F'$, $yu\notin F'$, and if $y$ and $u$ are in one block of $F'$ then $a$ lies between them.
-\end{proof}
-
-\begin{definition}\label{def:X}
-For $F\in\fF(x)$ let $X_F$ be the set of points $x'$ for which there is a sequence $x=x_0,x_1,\dots,x_t=x'$ of points such that $x_{i-1}$ sees both $F$-neighbours of $x_i$ for $i=1,\dots,t$.
-\end{definition}
-
-\begin{lemma}[shift]\label{lem:shift}
-Let $F\in\fF(x)$ and $x'\in X_F$. Then there is a bijection $\sigma\colon I\setminus\{x'\}\to I\setminus\{x\}$ such that $F^\sigma=\{yv:\ \sigma(y)v\in F\}$ belongs to $\fF(x')$. In particular $F^\sigma$ and $F$ have the same blocks as sequences of vertices of $K'$, hence the same ends, and $x'$ sees ends of at most one block of $F$.
-\end{lemma}
-\begin{proof}
-Take a shortest sequence as in Definition~\ref{def:X}; its points are distinct. Put $\sigma(x_{i-1})=x_i$ for $1\le i\le t$ and $\sigma(y)=y$ otherwise. The edges of $F^\sigma$ at $x_{i-1}$ go to the $F$-neighbours of $x_i$, which $x_{i-1}$ sees. So $F^\sigma$ is a subgraph of $G^+$ isomorphic to $F$ by a map fixing $K'$, and $F^\sigma\in\fF(x')$. The last claim is Lemma~\ref{lem:two} for $(x',F^\sigma)$.
-\end{proof}
-
-\begin{lemma}[gap count]\label{lem:gap}
-Let $F\in\fF(x)$, let $j$ be the total number of free slots of $F$ at vertices of $N'(x)$, and let $g$ be the number of points with both $F$-neighbours in $N'(x)$. Then $j\le2$,
-\[
-g\ \ge\ 2d(x)+3-m-j ,
-\]
-and all these $g$ points lie in $X_F$. If equality holds and $g=0$, then every point other than $x$ has exactly one $F$-neighbour in $N'(x)$.
-\end{lemma}
-\begin{proof}
-By Lemma~\ref{lem:two} the ends seen by $x$ lie in one block, which has two free slots; so $j\le2$. The sum of the $F$-degrees over $N'(x)$ is $2(d(x)+1)-j$. Each of the $m-1$ points contributes at most $2$ to it, and exactly $g$ of them contribute $2$; so $2d(x)+2-j\le(m-1)+g$. Points counted by $g$ are in $X_F$ by definition (take $t=1$). The equality statement is clear.
-\end{proof}
-
-\begin{corollary}[(R3)]\label{cor:R3}
-$d(x)\le m-1$ for every $x\in I$.
-\end{corollary}
-\begin{proof}
-Take $F\in\fF(x)$. By Lemma~\ref{lem:gap}, $m-1\ge g\ge2d(x)+1-m$.
-\end{proof}
-
-\begin{lemma}\label{lem:ztriv}
-For every $x\in I$ and $F\in\fF(x)$, $\deg_F(z)\ge1$.
-\end{lemma}
-\begin{proof}
-Suppose $\{z\}$ is a block. Since $x$ sees the end $z$, by Lemma~\ref{lem:two} it sees no end of another block. Take $u\in N(x)$; it is not an end, so it has an $F$-neighbour $y$. The rotation $F-yu+yz$ of $y$ onto $z$ lies in $\fF(x)$. In it $z$ (now of degree $1$) and $u$ are ends of different blocks by Lemma~\ref{lem:rot}, and $x$ sees both. This contradicts Lemma~\ref{lem:two}.
-\end{proof}
-
-\begin{lemma}[absorption]\label{lem:absorb}
-Let $x'\in I$ and $F\in\fF(x')$ with $\deg_F(z)=1$. Let $Q$ be the block of $z$ and $q'$ its other end. If $x'$ sees $q'$, then $N(x')\subseteq V(Q)$.
-\end{lemma}
-\begin{proof}
-Suppose $u\in N(x')\setminus V(Q)$, in a block $D\ne Q$. If $u$ is an end of $D$, then $x'$ sees the ends $z$ and $u$ of different blocks, contradicting Lemma~\ref{lem:two}. Otherwise let $s$ be an $F$-neighbour of $u$. The rotation $F-su+sz$ of $s$ onto $z$ lies in $\fF(x')$. In it $u$ is an end of the cut-off piece of $D$, and $q'$ is an end of the block containing $Q$. These are different blocks and $x'$ sees both ends, a contradiction.
-\end{proof}
-
-\begin{remark}
-For $F\in\fF(x)$, the values $\deg_F(z)=2,1,0$ correspond to Hamiltonian paths of $G-x$ with both ends in $I$, exactly one end in $I$, and both ends in $K$. Lemma~\ref{lem:ztriv} excludes the last case. Section~\ref{sec:step1} excludes the middle one.
-\end{remark}
-
-\section{Step 1: \texorpdfstring{$z$}{z} is never an end}\label{sec:step1}
-
-A \emph{$z$-end pair} is a pair $(x,F)$ with $x\in I$, $F\in\fF(x)$ and $\deg_F(z)=1$. We show that there is none. The notation of this section ($E,L,T,J,p,q,\dots$) is local to it.
-
-\subsection{The closed set of ends}
-
-Fix a $z$-end pair $(x,F)$. Let $w$ be the $F$-neighbour of $z$, $Q$ the block of $z$, $q'\in K$ its other end, and $X=X_F$. A block not containing $z$ is a \emph{non-$z$ block} and its ends are \emph{non-$z$ ends}.
-
-Let $F'\in\fF(x)$ with $N_{F'}(z)=\{w\}$. A rotation of $y$ onto $a$ in $F'$ is \emph{admissible} if $a$ is a non-$z$ end and, in case $y$ lies in the block of $z$, the deleted edge is the edge at $y$ on the side away from $z$. By Lemma~\ref{lem:rot} the result lies in $\fF(x)$, no edge at $z$ is changed, and the new end is an end of a non-$z$ block: of the block of $a$, of the piece cut off from the far side of the $z$-block, or of a piece of a third block. Let $\cO_z$ be the set of forests reachable from $F$ by admissible rotations, and let
-\[
-E=\{v\in K:\ v\text{ is a non-$z$ end of some member of }\cO_z\},\qquad L=K\setminus E .
-\]
-An admissible rotation deletes an edge whose $K$-end becomes a non-$z$ end and adds an edge at a non-$z$ end. Hence:
-\begin{equation}\label{eq:permz}
-\text{all members of }\cO_z\text{ have the same edges at the vertices of }L\cup\{z\}.
-\end{equation}
-Since $f-1\ge2$ blocks of $F$ do not contain $z$, $E\ne\emptyset$.
-
-\begin{lemma}\label{lem:Xinv}
-For every $F'\in\cO_z$: \textup{(i)} the points of $X$ have the same neighbours in $F'$ as in $F$, and $X_{F'}=X$; \textup{(ii)} no point of $X$ sees a non-$z$ end of $F'$.
-\end{lemma}
-\begin{proof}
-Induction along $\cO_z$. Assume (i) for $F'$. Each $x'\in X=X_{F'}$ sees the end $z$ of the $z$-block, so by Lemma~\ref{lem:shift} it sees no end of another block; this is (ii). Let $F''=F'-yu+ya$ be an admissible rotation. By (ii), $y\notin X$, so the points of $X$ keep their neighbours and $X\subseteq X_{F''}$. Suppose $X_{F''}\not\subseteq X$. Take a sequence as in Definition~\ref{def:X} for $F''$ and the first $x_i\notin X$. If $x_i\ne y$, its neighbours are the same in $F'$, so $x_i\in X_{F'}=X$, which is false. So $x_i=y$ and $x_{i-1}\in X$ sees $a$, contradicting (ii) for $F'$.
-\end{proof}
-
-\begin{lemma}\label{lem:closed-ends}
-Let $T=\bigcup_{e\in E}R_e$. Then \textup{(1)} $T\cap X=\emptyset$; \textup{(2)} every $y\in T$ has an $F$-neighbour in $E$; \textup{(3)} $w\notin T$.
-\end{lemma}
-\begin{proof}
-(1) is Lemma~\ref{lem:Xinv}(ii).
-
-(2) Let $y\in T$ see $e$, where $e$ is a non-$z$ end of $F'\in\cO_z$; $y\ne x$ by (1). If $ye\in F'$, then $y$ has an $F'$-neighbour in $E$. Otherwise an admissible rotation of $y$ onto $e$ exists (if $y$ is in the $z$-block, delete the edge on the far side), and its new end is an $F'$-neighbour of $y$ that lies in $E$. By \eqref{eq:permz}, $y$ has the same neighbours in $L\cup\{z\}$ in $F$ and in $F'$, hence the same number of neighbours in $E$.
-
-(3) If $w$ sees a non-$z$ end $e$ of $F'\in\cO_z$, then $F'-wz+we$ is a rotation, lies in $\fF(x)$, and has $\{z\}$ as a block. This contradicts Lemma~\ref{lem:ztriv}.
-\end{proof}
-
-\begin{theorem}[partition]\label{thm:partz}
-Put $J=I\setminus T$, $p=|L|$, $q=|J|$, $\bar e=|E|=k-p$, $\delta=p-q$, and $\varepsilon=1$ if $q'\in E$, $\varepsilon=0$ otherwise. Let $T_1,T_2$ be the sets of points of $T$ with exactly one, respectively two, $F$-neighbours in $E$. Then:
-\begin{itemize}
-\item[(S1)] there are no edges between $E$ and $J$; $X\cup\{w\}\subseteq J$, so $q\ge2$; $N(x)\subseteq L$, so $p\ge\kappa$;
-\item[(S2)] $\delta\ge1$;
-\item[(S3)] $|T_1|=2\delta+2+\varepsilon$ and $|T_2|=m-p-\delta-2-\varepsilon\ge0$;
-\item[(S4)] $R_e\subseteq T$ for $e\in E$, and $E$ contains all non-$z$ ends of $F$.
-\end{itemize}
-\end{theorem}
-\begin{proof}
-(S1) and (S4) follow from the definitions and Lemma~\ref{lem:closed-ends}. (S2) is the strict Hall condition for $J$, since $N(J)\subseteq L\ne K$.
-
-(S3) The free slots of $F$ are: one at $z$, one at $q'$, and $2(f-1)$ at non-$z$ ends, which all lie in $E$. Hence $\sum_{v\in E}\deg_F(v)=2\bar e-2(f-1)-\varepsilon$. The $F$-neighbours of $E$ are points adjacent to $E$, so they lie in $T$, and by Lemma~\ref{lem:closed-ends}(2) $T=T_1\sqcup T_2$. Thus $|T_1|+2|T_2|=2\bar e-2(f-1)-\varepsilon$. Similarly $\sum_{v\in L\cup\{z\}}\deg_F(v)=2(p+1)-1-(1-\varepsilon)=2p+\varepsilon$. These edges go to the $q-1$ points of $J\setminus\{x\}$ (two each, by (S1)) and to $T_1$ (one each). So $|T_1|=2p+\varepsilon-2(q-1)$, and $|T_2|=(m-q)-|T_1|$.
-\end{proof}
-
-\begin{lemma}\label{lem:farend}
-Either $q'\in E$, or $V(Q)\cap E=\emptyset$ and every point of $Q$ lies in $J$.
-\end{lemma}
-\begin{proof}
-Suppose $q'\notin E$. We claim that $Q$ is the $z$-block of every member of $\cO_z$. If this holds for $F'$, then an admissible rotation of a point of the $z$-block would cut off a piece ending at $q'$, making $q'$ a non-$z$ end; so no such rotation exists, and other admissible rotations do not touch the $z$-block. Hence no vertex of $Q$ is ever a non-$z$ end. By Lemma~\ref{lem:closed-ends}(2), a point of $Q$ in $T$ would have an $F$-neighbour in $V(Q)\cap E=\emptyset$.
-\end{proof}
-
-\subsection{Shortening the $z$-block}
-
-Write $Q=z\,y_1u_1\,y_2u_2\cdots y_su_s$ with $y_1=w$ and $u_s=q'$. Since $w\in J$, there is a largest $i\ge1$ with $y_1,\dots,y_i\in J$. Put
-\[
-R_0=z\,y_1u_1\cdots y_iu_i,\qquad u^*=u_i,\qquad y^*=y_i .
-\]
-The points $y_1,\dots,y_i$ are distinct points of $J\setminus\{x\}$, so $i\le q-1$, and $u_1,\dots,u_i\in N(J)\subseteq L$.
-
-\begin{theorem}\label{thm:short}
-There is $F''\in\fF(x)$ whose $z$-block is exactly $R_0$ and in which every point of $J\setminus\{x\}$ has the same neighbours as in $F$. Moreover $q'=u^*$ or $q'\in E$.
-\end{theorem}
-\begin{proof}
-If $i=s$, take $F''=F$. Otherwise $t_1:=y_{i+1}\in T$, so $q'\in E$ by Lemma~\ref{lem:farend}, and $t_1$ sees a non-$z$ end $e$ of some $F'\in\cO_z$. A point moved by an admissible rotation sees a vertex of $E$, so points of $J$ keep their $F$-edges in all of $\cO_z$. By \eqref{eq:permz} the edge $t_1u^*$ is in $F'$. Every edge of $R_0$ is incident with a point of $J$, so the $z$-block of $F'$ begins with $R_0$ followed by $t_1$. As $t_1$ is not in the block of $e$, the rotation $F''=F'-t_1u^*+t_1e$ lies in $\fF(x)$, and it cuts off exactly $R_0$.
-\end{proof}
-
-\begin{corollary}\label{cor:N}
-For every $z$-end pair:
-\begin{itemize}
-\item[(N1)] $p\ge\kappa+1$;
-\item[(N2)] $q\ge\max(2,\,2\kappa+4-m)$;
-\item[(N3)] if $q\le\kappa$, then no point of $X$ sees $u^*$, $y^*\in J\setminus X$, and $z$ is the only end of $F$ seen by $x$.
-\end{itemize}
-\end{corollary}
-\begin{proof}
-Let $F''$ be as in Theorem~\ref{thm:short}.
-
-\emph{Claim.} If some $x'\in X$ sees $u^*$, then $q\ge\kappa+1$. Indeed, $X\subseteq J$, so a shortest sequence from $x$ to $x'$ for $F$ is also valid for $F''$. Lemma~\ref{lem:shift} gives a forest in $\fF(x')$ with the blocks of $F''$: $z$ is an end of a block with $K'$-vertices $z,u_1,\dots,u_i$ and far end $u^*$. By Lemma~\ref{lem:absorb}, $N(x')\subseteq\{u_1,\dots,u_i\}$, so $\kappa\le i\le q-1$.
-
-\emph{Case $q\ge\kappa+1$.} Then $p\ge q+1\ge\kappa+2$ by (S2). By (S3), $m\ge p+\delta+2\ge\kappa+3$, so $q\ge\kappa+1\ge2\kappa+4-m$.
-
-\emph{Case $q\le\kappa$.} By the claim no point of $X$ sees $u^*$. So $N(x)\subseteq L\setminus\{u^*\}$ and $p\ge\kappa+1$. Since $y^*u^*\in F$, the point $y^*\in J$ is not in $X$. By Theorem~\ref{thm:short}, $q'=u^*$ or $q'\in E$, so $x$ does not see $q'$; it sees no non-$z$ end because $N(x)\subseteq L$. So $z$ is the only end seen by $x$, and $j=1$ in Lemma~\ref{lem:gap}. Hence $|X|\ge1+g\ge2\kappa+3-m$, and $q\ge|X|+1\ge2\kappa+4-m$. Finally $q\ge2$ by (S1).
-\end{proof}
-
-\begin{proposition}[the system \textsf{zend}]\label{prop:zend}
-For every $z$-end pair the integers $p,q$ satisfy
-\begin{equation}\label{eq:zendpar}
-\kappa+1\le p\le k-1,\qquad \max(2,2\kappa+4-m)\le q\le p-1,\qquad 2p\le m+q-2 ,
-\end{equation}
-and the numbers $n_{\alpha,\beta}=|\{y\in T:(\alpha_y,\beta_y)=(\alpha,\beta)\}|$ solve the base system $\mathfrak B(\kappa,m;p,k-p,q)$ of Definition~\ref{def:base}. We denote this system, for parameters satisfying \eqref{eq:zendpar}, by $\textsf{zend}(\kappa,k,m,p,q)$.
-\end{proposition}
-\begin{proof}
-\eqref{eq:zendpar} is (N1), (N2), (S2), $E\neq\emptyset$ and $|T_2|\ge0$ in (S3) (for either value of $\varepsilon$). The rest is Lemma~\ref{lem:partition} for $(E,L,T,J)$, using (S1), (R3) and $\beta_y\ge1$ on $T$.
-\end{proof}
-
-\subsection{The rigid shape}
-
-\begin{lemma}[rigidity]\label{lem:rigid}
-Let $(x,F)$ be a $z$-end pair with $p=\kappa+1$, $q=2$ and $m=2\kappa+2$. Then:
-\begin{itemize}
-\item[(1)] $J=\{x,w\}$, $X=\{x\}$, $d(x)=\kappa$ and $N(x)=L\setminus\{u_1\}=:N$;
-\item[(2)] $Q=z\,w\,u_1$;
-\item[(3)] $T_2=\emptyset$, and every point of $T$ has exactly one $F$-neighbour in $N$ and one in $E$; every vertex of $N$ is an interior vertex of a non-$z$ block, with both $F$-neighbours in $T$;
-\item[(4)] $N(w)\subseteq N\cup\{u_1\}$.
-\end{itemize}
-\end{lemma}
-\begin{proof}
-By (S1), $J=\{x,w\}$; hence $R_0=z\,w\,u_1$, $u^*=u_1$, $y^*=w$. By (N3), $x$ does not see $u_1$ and $w\notin X$, so $X=\{x\}$ and $N(x)\subseteq L\setminus\{u_1\}$, a set of size $\kappa$. This proves (1). By (N3), $j=1$ in Lemma~\ref{lem:gap}, and $g=|X|-1=0$, while $2d(x)+3-m-j=0$. So every point other than $x$ has exactly one $F$-neighbour in $N\cup\{z\}$.
-
-If $u_1$ had a second $F$-neighbour $y\ne w$, then $y\in T$. Its other $F$-neighbour would be its unique one in $N\cup\{z\}$, so $y$ would have no $F$-neighbour in $E$, contradicting Lemma~\ref{lem:closed-ends}(2). This proves (2).
-
-Let $t\in T$. It has an $F$-neighbour in $E$ and exactly one in $N\cup\{z\}$, which is not $z$ because $N_F(z)=\{w\}$. So $t$ has one $F$-neighbour in $N$ and one in $E$, and $T_2=\emptyset$. A vertex of $N$ is not an end (the ends are $z$, $u_1$ and vertices of $E$) and is not on $Q$; its $F$-neighbours are points other than $w$, hence in $T$. This proves (3). (4) is (S1).
-\end{proof}
-
-\begin{theorem}\label{thm:rigidkill}
-Suppose $m=2\kappa+2$ and every $z$-end pair of $G$ has $(p,q)=(\kappa+1,2)$. Then $G$ has no $z$-end pair.
-\end{theorem}
-\begin{proof}
-Let $(x,F)$ be a $z$-end pair, with the structure of Lemma~\ref{lem:rigid}. Since $d(w)\ge\kappa$, $w$ has at least $\kappa-1$ neighbours in $N$. Fix $n\in N\cap N(w)$. By (3) its block has the form $c_1\cdots e\,t\,n\,t'\,e'\cdots c_2$ with $t,t'\in T$, $e,e'\in E$ and ends $c_1,c_2$. Rotate $t'$ onto $z$ deleting $t'n$, then rotate $w$ onto the new end $n$ deleting $wz$. The result
-\[
-F'''=F-nt'+zt'-wz+wn
-\]
-lies in $\fF(x)$, with blocks $c_1\cdots e\,t\,n\,w\,u_1$ and $z\,t'\,e'\cdots c_2$. So $(x,F''')$ is a $z$-end pair in which the neighbour of $z$ is $t'$. By hypothesis and Lemma~\ref{lem:rigid} applied to it, the $z$-block is $z\,t'\,e'$ and $N(t')\subseteq N(x)\cup\{e'\}=N\cup\{e'\}$. Hence $t'$ has at least $\kappa-1$ neighbours in $N$. By symmetry so does $t$.
-
-Each point of $T$ has a unique $F$-neighbour in $N$, so distinct $n$ give disjoint pairs $\{t,t'\}$. Thus $e(N,T)\ge2(\kappa-1)^2$. On the other hand each of the $\kappa$ rows $R_u$, $u\in N$, has size at most $\kappa+1$ and contains $x$, and at least $\kappa-1$ of them contain $w$. So $e(N,T)\le\kappa(\kappa+1)-\kappa-(\kappa-1)=\kappa^2-\kappa+1$. Then $\kappa^2-3\kappa+1\le0$, which is false for $\kappa\ge3$.
-\end{proof}
-
-\begin{theorem}[Step 1]\label{thm:step1}
-Suppose that for the pair $(k,m)$ of $G$ every feasible system $\textsf{zend}(\kappa,k,m,p,q)$ has $(p,q)=(\kappa+1,2)$, and that $m=2\kappa+2$ if such a feasible system exists. Then $\deg_F(z)=2$ for every $x\in I$ and every $F\in\fF(x)$.
-\end{theorem}
-\begin{proof}
-By Lemma~\ref{lem:ztriv}, $\deg_F(z)\ge1$. By Proposition~\ref{prop:zend} every $z$-end pair yields a feasible system, hence has $(p,q)=(\kappa+1,2)$ and $m=2\kappa+2$. Theorem~\ref{thm:rigidkill} then shows that no $z$-end pair exists.
-\end{proof}
-
-\section{The orbit partition and sub-case A}\label{sec:A}
-
-From now on we assume the conclusion of Theorem~\ref{thm:step1}:
-\begin{equation}\label{eq:S1}
-\deg_F(z)=2\quad\text{for every }x\in I\text{ and every }F\in\fF(x).
-\end{equation}
-Fix $x\in I$ and $F\in\fF(x)$. Let $\cO$ be the set of forests reachable from $F$ by rotations (Definition~\ref{def:rot}); by Lemma~\ref{lem:rot}, $\cO\subseteq\fF(x)$ and $\cO$ is an equivalence class. By \eqref{eq:S1}, $z$ is never an end. Let
-\[
-E=\{v\in K: v\text{ is an end of some member of }\cO\},\quad L=K\setminus E,\quad L'=L\cup\{z\},\quad p=|L|,\quad \bar e=|E| .
-\]
-Let $T$ be the set of points $y\ne x$ adjacent to some vertex of $E$, $J_0=I\setminus(T\cup\{x\})$ and $q_0=|J_0|$.
-
-\begin{theorem}[orbit partition]\label{thm:orbit}
-\begin{itemize}
-\item[(i)] All members of $\cO$ have the same edges at the vertices of $L'$, and every vertex of $L'$ has degree $2$ in each of them.
-\item[(ii)] Every $y\in T$ has a neighbour in $E$ in every member of $\cO$, and the number of such neighbours ($1$ or $2$) does not depend on the member.
-\item[(iii)] $N(J_0)\subseteq L$ and $R_e\subseteq T\cup\{x\}$ for $e\in E$.
-\item[(iv)] Let $T_1,T_2$ be the sets of points of $T$ with one, respectively two, $F$-neighbours in $E$. Then $|T_1|=2(p-q_0)+2$, $|T_2|=m-2p+q_0-3\ge0$ and $2\bar e-2f=|T_1|+2|T_2|$.
-\end{itemize}
-\end{theorem}
-\begin{proof}
-(i) A rotation deletes an edge whose $K'$-end becomes an end, hence lies in $E$, and adds an edge at an end, also in $E$. Vertices of $L'$ are never ends.
-
-(ii) Let $y\in T$ be adjacent to $e\in E$, and let $F'\in\cO$ have $e$ as an end. If $ye\notin F'$, the rotation of $y$ onto $e$ has as new end an $F'$-neighbour of $y$, which lies in $E$. So $y$ has an $F'$-neighbour in $E$. By (i) the number of neighbours of $y$ in $L'$ is the same in all members.
-
-(iii) holds by the definition of $T$.
-
-(iv) The vertices of $L'$ carry $2(p+1)$ $F$-edges; these go to $J_0$ (two per point, by (iii)) and to $T_1$ (one per point). So $|T_1|=2p+2-2q_0$ and $|T_2|=(m-1-q_0)-|T_1|$. All $2f$ free slots are at $E$, and the $F$-neighbours of $E$ lie in $T$; this gives the last identity.
-\end{proof}
-
-A \emph{cap} is a point $t\in T_1$; $u_t\in L'$ is its permanent neighbour in $L'$. For $F'\in\cO$, the \emph{facing end} of $t$ is the end of the block of $t$ reached from $t$ through its $F'$-neighbour in $E$, that is, away from $u_t$.
-
-\begin{lemma}[cap rule]\label{lem:cap}
-Let $F'\in\cO$, let $t$ be a cap and $a$ an end of $F'$ adjacent to $t$. Then $a$ is the facing end of $t$. In particular a cap is adjacent to at most one end vertex of $F'$ and to no end of a trivial block.
-\end{lemma}
-\begin{proof}
-If $ta\in F'$ this is clear. Otherwise suppose $a$ lies in another block, or in the block of $t$ on the side of $u_t$. Then $F'-tu_t+ta$ is a rotation and $u_t$ becomes an end. This contradicts $u_t\in L$, or \eqref{eq:S1} if $u_t=z$. A trivial block does not contain $t$.
-\end{proof}
-
-We distinguish two cases: \emph{sub-case A}, $N(x)\cap E=\emptyset$, and \emph{sub-case B}, $N(x)\cap E\ne\emptyset$. The rest of this section treats sub-case A. There we put
-\[
-J=J_0\cup\{x\},\quad q=q_0+1,\quad \delta=p-q,\quad h=\tfrac12|T_1|=p-q+2,\quad t_2=|T_2|=m-2p+q-4 .
-\]
-Then $N(J)\subseteq L$, $R_e\subseteq T$ for $e\in E$, $p+h+t_2=m-2$ and $\bar e=h+t_2+f$. If $F'\in\cO$ has $b$ non-trivial blocks, it has $b+f$ end vertices and $h+t_2-b$ vertices of $E$ that are not ends.
-
-\begin{theorem}[end-row inequality]\label{thm:endrow}
-In sub-case A, let $F'\in\cO$ have $b$ non-trivial blocks, and let $\rho=\kappa$ if $F'$ has a trivial block and $\rho=\kappa+1$ otherwise. Then
-\begin{equation}\label{eq:star}
-2h\kappa\ \le\ \rho(m-2-b)-\kappa q+\min(\kappa b,\,2h) .
-\end{equation}
-\end{theorem}
-\begin{proof}
-Each of the $2h$ caps has degree at least $\kappa$, so $2h\kappa\le\sum_{v\in K}|R_v\cap T_1|$.
-
-\emph{Row bound.} If $a$ is a trivial end, then $R_a\subseteq T$ and no cap is adjacent to $a$ (Lemma~\ref{lem:cap}), so $R_a\subseteq T_2$ and $|R_v\setminus T_2|\le|R_v\sd R_a|\le\kappa$ for all $v\in K$. Without a trivial block, (b) gives $|R_v\setminus T_2|\le\kappa+1$. So $|R_v\setminus T_2|\le\rho$ in both cases.
-
-\emph{Rows of $L$.} $\sum_{u\in L}|R_u\cap T_1|\le\sum_{u\in L}\bigl(|R_u\setminus T_2|-|R_u\cap J|\bigr)\le\rho p-e(J,L)\le\rho p-\kappa q$.
-
-\emph{Rows of $E$.} The $h+t_2-b$ non-ends contribute at most $\rho$ each. By Lemma~\ref{lem:cap}, trivial ends contribute $0$, and the two ends of a non-trivial block have disjoint sets of adjacent caps, so by (c) they contribute at most $\kappa$ together. Also each cap is adjacent to at most one end. So the ends contribute at most $\min(\kappa b,2h)$.
-
-Adding up and using $p+h+t_2=m-2$ gives \eqref{eq:star}.
-\end{proof}
-
-\begin{corollary}\label{cor:TN}
-In sub-case A:
-\begin{itemize}
-\item[(T)] If some $F'\in\cO$ has a trivial block, then $t_2\ge2$. If moreover $t_2=2$, then every inequality in the proof of Theorem~\ref{thm:endrow} is an equality for $F'$: every non-trivial block of $F'$ contains at least $\kappa$ caps, $|R_u\setminus T_2|=\kappa$ for all $u\in L$, and $|R_e\cap T_1|=\kappa$ for every non-end $e\in E$.
-\item[(N)] If $F'\in\cO$ has no trivial block, then
-\begin{equation}\label{eq:N}
-2\kappa h\ \le\ (\kappa+1)(m-2-f)-\kappa q+\min(\kappa f,\,2h) .
-\end{equation}
-\end{itemize}
-In particular, if $t_2\le1$, then \eqref{eq:N} holds.
-\end{corollary}
-\begin{proof}
-(T) With $\rho=\kappa$ and $\min(\kappa b,2h)\le\kappa b$, \eqref{eq:star} gives $2h\le m-2-q$, that is, $t_2\ge2$. If $t_2=2$, all estimates are tight; in particular each non-trivial block contributes exactly $\kappa$ adjacent caps at its ends. (N) is \eqref{eq:star} with $b=f$.
-\end{proof}
-
-\begin{theorem}\label{thm:A21}
-Sub-case A with $p=\kappa$, $q=1$, $m=2\kappa+5$ is impossible if $f\ge5$ and $\kappa\ge5$.
-\end{theorem}
-\begin{proof}
-Here $h=\kappa+1$ and $T_2=\{y_1,y_2\}$. For $f\ge5$ the right side of \eqref{eq:N} is $2\kappa^2+6\kappa+5-f(\kappa+1)\le2\kappa^2+\kappa<2\kappa h$. So every member of $\cO$ has a trivial block, and the equality case of (T) applies to every member. In particular every non-trivial block of every member contains at least $\kappa$ caps; as there are $2\kappa+2<3\kappa$ caps, every member has $b\le2$ and at least $f-2\ge3$ trivial ends.
-
-Work in $F$. Let $a$ be a trivial end and $u\in L$. Since $|R_u\setminus T_2|=\kappa$ and $R_a\subseteq T_2$, (c) gives $\kappa+|(R_u\cap T_2)\sd R_a|\le\kappa$, so $R_u\cap T_2=R_a$. Hence all trivial ends have the same row $Y_0\subseteq T_2$, and $R_u\cap T_2=Y_0$ for $u\in L$. A non-end $e\in E$ has $R_e\setminus T_2=R_e\cap T_1$ of size $\kappa$, so likewise $R_e\cap T_2=Y_0$.
-
-Suppose $y\in Y_0$. Then $y$ is adjacent to two trivial ends $a,a'$. Rotating $y$ onto $a$ and then onto $a'$ (each time deleting an old edge of $y$) gives a member of $\cO$ with the block $a\,y\,a'$, which is non-trivial and contains no cap. This is a contradiction.
-
-So $Y_0=\emptyset$. Then $y_1$ has no neighbour in $L$, none among the non-ends of $E$, and none among the trivial ends. Its neighbours are among the at most $2b\le4$ ends of non-trivial blocks, so $d(y_1)\le4<\kappa$, contradicting (a).
-\end{proof}
-
-\begin{proposition}[the system \textsf{LP-A}]\label{prop:LPA}
-In sub-case A the integers $p,q$ satisfy
-\begin{equation}\label{eq:LPApar}
-\kappa\le p\le k-1,\qquad \max(1,2\kappa+4-m)\le q\le p-1,\qquad t_2=m-2p+q-4\ge0 .
-\end{equation}
-For $y\in T$ let $\alpha_y=|N(y)\cap L|$, $\beta_y=|N(y)\cap E|$. With types as in Definition~\ref{def:base} for $(\kappa,m;p,\bar e,q)$, $\bar e=k-p$, put $n^1_{\alpha,\beta}=|\{y\in T_1:(\alpha_y,\beta_y)=(\alpha,\beta)\}|$ and $n^2_{\alpha,\beta}=|\{y\in T_2:(\alpha_y,\beta_y)=(\alpha,\beta)\}|$. Then
-\begin{itemize}
-\item[(A1)] $\sum n^1_{\alpha,\beta}=2(p-q+2)$, $\sum n^2_{\alpha,\beta}=t_2$, and $n^2_{\alpha,\beta}=0$ unless $\beta\ge2$;
-\item[(A2)] $\sum_\beta n^1_{0,\beta}\le2$;
-\item[(A3)] $n=n^1+n^2$ satisfies the three inequalities of the base system $\mathfrak B(\kappa,m;p,\bar e,q)$.
-\end{itemize}
-We denote the system \textup{(A1)--(A3)} in unknowns $n^1,n^2\ge0$, for parameters satisfying \eqref{eq:LPApar}, by $\textsf{LP-A}(\kappa,k,m,p,q)$.
-\end{proposition}
-\begin{proof}
-$p\ge\kappa$ because $N(x)\subseteq L$; $p\le k-1$ because $E\ne\emptyset$; $q\le p-1$ is the strict Hall condition for $J$; $t_2\ge0$ is Theorem~\ref{thm:orbit}(iv). For the lower bound on $q$: no end of $F$ is seen by $x$, since ends lie in $E$ and $z$ is not an end. So $j=0$ in Lemma~\ref{lem:gap}, and at least $2\kappa+3-m$ points have both $F$-neighbours in $N'(x)\subseteq L'$. Such points have no $F$-neighbour in $E$, so they lie in $J_0$ by Theorem~\ref{thm:orbit}(ii). Hence $q=q_0+1\ge2\kappa+4-m$.
-
-(A1) is Theorem~\ref{thm:orbit}(iv), together with $\beta_y\ge2$ for $y\in T_2$. (A2): a cap with $\alpha_t=0$ has $u_t=z$, and $z$ has two $F$-neighbours. (A3) is Lemma~\ref{lem:partition} for $(E,L,T,J)$.
-\end{proof}
-
-\begin{theorem}[sub-case A]\label{thm:Akill}
-Let $\kappa\in\{12,13,14\}$ and assume \eqref{eq:S1}. If the parameters $(k,m,p,q)$ of sub-case A form one of the tuples of Table~\ref{tab:A}, we have a contradiction.
-\end{theorem}
-\begin{proof}
-The tuple $(48,33,14,1)$ for $\kappa=14$ has $(p,q,m)=(\kappa,1,2\kappa+5)$ and $f=17$; it is excluded by Theorem~\ref{thm:A21}. Every other tuple of Table~\ref{tab:A} has $t_2\le1$, so \eqref{eq:N} must hold by Corollary~\ref{cor:TN}. The last column of Table~\ref{tab:A} shows that the right side minus the left side of \eqref{eq:N} is negative. (This difference decreases with $f$ in each family, since $\kappa f\ge2h$ there.)
-\end{proof}
-
-\section{Sub-case B}\label{sec:B}
-
-We keep \eqref{eq:S1} and the notation $\cO,E$ of Section~\ref{sec:A}, and assume $N(x)\cap E\ne\emptyset$. Then some member of $\cO$ has an end in $N(x)$. Among all pairs $(F',P')$, where $F'\in\cO$ and $P'$ is a block of $F'$ with an end in $N(x)$, choose one with $|V(P')|$ minimum, and call it $(F,P)$; let $a\in N(x)$ be an end of $P$. Since the choice is made inside $\cO\subseteq\fF(x)$, nothing is lost by renaming.
-
-The \emph{restricted orbit} $\cO_P$ is the set of forests reachable from $F$ by rotations of a point $y\notin V(P)$ onto an end $c\notin V(P)$. Such rotations do not touch $P$, so $P$ is a block of every member, and they are reversible within $\cO_P$. Put $r=f-1\ge2$, the number of blocks other than $P$ (\emph{non-$P$ blocks}), and
-\[
-A=\{v: v\text{ is an end of a non-$P$ block of some member of }\cO_P\},\quad B=K\setminus A,\quad B'=B\cup\{z\}.
-\]
-By \eqref{eq:S1}, $A\subseteq K\setminus V(P)$, and $A\ne\emptyset$. Let $e=|A|$, $\ell=|B|$, let $T_A$ be the set of points adjacent to $A$, $Q=I\setminus T_A$ and $q=|Q|$. By definition there are no edges between $A$ and $Q$.
-
-\begin{lemma}[shortest block]\label{lem:shortest}
-\begin{itemize}
-\item[(1)] $A\cap N(x)=\emptyset$. Hence $x\in Q$, $N(x)\subseteq B$ and $\ell\ge\kappa$.
-\item[(2)] Every point of $P$ lies in $Q$. In particular, if $q=1$ then $P=\{a\}$.
-\item[(3)] All members of $\cO_P$ have the same edges at the vertices of $B'$. Every $y\in T_A$ has a neighbour in $A$ in every member, and the number of such neighbours is the same in all members.
-\item[(4)] Let $T^1,T^2$ be the sets of points of $T_A$ with one, respectively two, $F$-neighbours in $A$, and $t_2=|T^2|$, $n=\ell-q+1$. Then
-\[
-|T^1|=2n,\qquad e-r=n+t_2,\qquad m=2\ell+2+t_2-q,\qquad \ell\ge q+1 .
-\]
-\end{itemize}
-\end{lemma}
-\begin{proof}
-(1) If $c\in A\cap N(x)$, take a member of $\cO_P$ in which $c$ is an end of a non-$P$ block. There $x$ sees the ends $a$ and $c$ of different blocks, contradicting Lemma~\ref{lem:two}.
-
-(2) Let $y$ be a point of $P$ adjacent to $c\in A$, where $c$ is an end of a non-$P$ block of $F'\in\cO_P$. Let $u_1$ be the neighbour of $y$ on $P$ towards $a$. The rotation $F'-yu_1+yc$ lies in $\cO$, and its block containing $a$ is the part of $P$ from $a$ to $u_1$ (the trivial block $\{a\}$ if $u_1=a$). This block has an end in $N(x)$ and fewer vertices than $P$, contradicting the choice of $(F,P)$.
-
-(3) A rotation in $\cO_P$ deletes an edge whose $K'$-end becomes an end of a non-$P$ block, hence lies in $A$, and adds an edge at a vertex of $A$. So edges at $B'$ never change. Let $y\in T_A$ be adjacent to $c\in A$, an end of a non-$P$ block of $F'\in\cO_P$. By (1), (2), $y\ne x$ and $y\notin V(P)$. If $yc\notin F'$, the rotation of $y$ onto $c$ is in $\cO_P$ and its new end is an $F'$-neighbour of $y$ in $A$. The invariance follows from the permanence of the edges at $B'$.
-
-(4) The ends of $F$ are the ends of $P$, which lie in $B$, and the ends of non-$P$ blocks, which lie in $A$. So the $F$-degrees on $B'$ sum to $2(\ell+1)-2$. These edges go to $Q\setminus\{x\}$ (two per point) and to $T^1$ (one per point); hence $|T^1|=2\ell-2(q-1)$. The $F$-degrees on $A$ sum to $2e-2r=|T^1|+2t_2$. Then $m=q+2n+t_2$. Finally $N(Q)\subseteq B\ne K$, so $\ell\ge q+1$ by the strict Hall condition.
-\end{proof}
-
-A \emph{cap} is now a point $t\in T^1$, and $u_t\in B'$ is its permanent neighbour in $B'$. By (2), $t\notin V(P)$, hence $u_t\notin V(P)$. For $v\in K$ put $R^1_v=R_v\cap T^1$ and $W_v=R_v\cap T^2$. A member $F'\in\cO_P$ with $b'$ non-trivial non-$P$ blocks has $r-b'$ trivial non-$P$ blocks, $r+b'$ end vertices in $A$, and
-\begin{equation}\label{eq:nonends}
-e-r-b'=n+t_2-b'\quad\text{vertices of $A$ that are not ends.}
-\end{equation}
-We write $\eta(F')=\sum_c|R^1_c|$, the sum over the end vertices $c$ of non-$P$ blocks, and $b^0(F')$ for the number of non-trivial non-$P$ blocks containing no cap.
-
-\begin{lemma}[restricted cap rule]\label{lem:capB}
-Let $F'\in\cO_P$, $t$ a cap and $c$ an end of a non-$P$ block adjacent to $t$. Then $c$ is the end of the block of $t$ on the side away from $u_t$. Consequently:
-\begin{itemize}
-\item[(i)] a trivial end $c$ of a non-$P$ block has $R_c\subseteq T^2$;
-\item[(ii)] the two ends $c,c'$ of a non-trivial non-$P$ block $D$ have $R^1_c\cap R^1_{c'}=\emptyset$, both sets consist of caps of $D$, and $|R^1_c|+|R^1_{c'}|\le\kappa$;
-\item[(iii)] $\eta(F')\le\min\bigl(\kappa(b'-b^0),\,2n\bigr)$.
-\end{itemize}
-\end{lemma}
-\begin{proof}
-Otherwise $F'-tu_t+tc$ is a rotation in $\cO_P$ making $u_t\in B'$ an end of a non-$P$ block. This contradicts the definition of $A$, or \eqref{eq:S1} if $u_t=z$. (i) holds because $c\in A$ has no neighbour in $Q$. (ii) uses (c) for the pair $c,c'$. (iii) follows from (i), (ii) and the fact that each cap is adjacent to at most one such end.
-\end{proof}
-
-\begin{lemma}[$P$-end rule]\label{lem:Pend}
-Let $a'$ be an end of $P$ and $a''$ the opposite end ($a''=a'$ if $P$ is trivial). If $a''\in N(x)$, then every cap $t$ adjacent to $a'$ has $u_t\in B\setminus N(x)$.
-\end{lemma}
-\begin{proof}
-Since $t\notin V(P)$, $F''=F-tu_t+ta'$ is a rotation and $F''\in\cO$. In $F''$, $u_t$ is an end of the piece cut off from the block of $t$, and $a''$ is an end of the block containing $P$ and $t$ (if $P$ is trivial, $a'$ now has degree $1$). These blocks are different. So $u_t\ne z$ by \eqref{eq:S1}, and $u_t\notin N(x)$ by Lemma~\ref{lem:two}. Since $u_t$ and $P$ are the same for all members of $\cO_P$, the statement holds in each of them.
-\end{proof}
-
-\begin{proposition}[the system \textsf{zr}]\label{prop:zr}
-In sub-case B,
-\begin{equation}\label{eq:zrpar}
-\kappa\le\ell\le k-1,\qquad 1\le q\le\ell-1,\qquad t_2=m-2\ell-2+q\ge0 ,
-\end{equation}
-and, with $\alpha_y=|N(y)\cap B|$, $\beta_y=|N(y)\cap A|$ for $y\in T_A$, the numbers $n_{\alpha,\beta}=|\{y\in T_A:(\alpha_y,\beta_y)=(\alpha,\beta)\}|$ solve the base system $\mathfrak B(\kappa,m;\ell,k-\ell,q)$ together with
-\begin{equation}\label{eq:zrside}
-\textstyle\sum_{\beta\ge2}n_{\alpha,\beta}\ \ge\ t_2 .
-\end{equation}
-We denote this system, for parameters satisfying \eqref{eq:zrpar}, by $\textsf{zr}(\kappa,k,m,\ell,q)$.
-\end{proposition}
-\begin{proof}
-\eqref{eq:zrpar} is Lemma~\ref{lem:shortest}(1), (4) and $A\ne\emptyset$. The base system is Lemma~\ref{lem:partition} applied to $K=A\sqcup B$, $I=T_A\sqcup Q$; it needs only that there are no edges between $A$ and $Q$, and $\beta_y\ge1$ on $T_A$. Points of $T^2$ have $\beta_y\ge2$.
-\end{proof}
-
-With $e=k-\ell$ and $r=k-m+1$, the conditions \eqref{eq:zrpar} can also be written as $t_2=2e-2r-(m-q)$, $e\ge f+1+t_2$ (equivalent to $\ell\ge q+1$) and $t_2\le m-3-\kappa$ (a consequence).
-
-\subsection{The case $\ell=\kappa$}
-
-If $\ell=\kappa$, then by Lemma~\ref{lem:shortest}(1) $B=N(x)$ and $d(x)=\kappa$; every $y\in Q$ has $N(y)=B$; both ends of $P$ lie in $N(x)$. By Lemma~\ref{lem:Pend}, since $B\setminus N(x)=\emptyset$,
-\begin{equation}\label{eq:nocapP}
-R^1_{a'}=\emptyset\quad\text{for each end $a'$ of }P .
+The last inequality uses $L\ge0$ and the excess bound on all points.
+Let $Z=2mc(k-c)-2LD-ck(k-1)$ and $M_0=\min(c,s+1)$.
+Subtracting $8cpe$ from the final expression gives, successively,
+\begin{align*}
+ &4mc(k-c)-4LD-8cpe-mw^2+q[8ce-4c(k-c)+w^2]\\
+ &\quad=2Z+2ck(k-1)-2c(k^2-w^2)-mw^2+q(2c+w)^2\\
+ &\quad=2ck(b-s-1)+4DM_0-2ck-bw^2+q(4c^2+4cw+w^2)\\
+ &\quad=2ck(b-s-2+q)+4DM_0+2cq(2w-a)+(q-b)w^2\\
+ &\quad=2ck(t-s+2-2h+2j)+4DM_0+2cq(a-4j)+(q-b)w^2 .
+\end{align*}
+Here $4pe=k^2-w^2$, $e=(k+w)/2$, $m=2c+b$, and \eqref{plot}
+evaluates $Z$. The last step uses \eqref{counts}. Collecting terms yields
+\begin{align}
+ 0&\ge (m-q)\big[4c(k-c)-w^2\big]-4LD-8ce(p-q)\notag\\
+ &=2ck(t-s+2-2h)+4D\min(c,s+1)\notag\\
+ &\hspace{12mm}+4cj(k-2q)+2caq+(q-b)w^2 .\label{cross}
+\end{align}
+For the expansion use $8ce-4c(k-c)+w^2=(2c+w)^2$ and
+$t=b+q-2j-4+2h$.
+
+\section{Eliminating the parameters}
+\subsection*{Two more necessary inequalities}
+For $v\in A$ and $u\in B$, the set $R_u\cap Q$ is disjoint from $R_v$.
+The distance bound gives $|R_v\setminus R_u|\le c-|R_u\cap Q|$.
+The row bound gives $|R_v\cap R_u|\le c+1-|R_u\cap Q|$.
+Adding and averaging over $u$ gives $|R_v|\le1+2c(p-q)/p$ since
+$\sum_{u\in B}|R_u\cap Q|\ge cq$. Summing the $p$ ordinary row bounds
+on $B$ and the $e$ improved bounds on $A$ gives
+\begin{equation}\label{rows}
+ cm\le(c+1)p+e(1+2c(p-q)/p).
 \end{equation}
 
-\begin{theorem}\label{thm:27}
-If $\ell=\kappa$, then $t_2\ge q+2$.
-\end{theorem}
-\begin{proof}
-Put $s=\kappa-q\ge1$, so $n=s+1$. Fix $F'\in\cO_P$. We bound $|R^1_v|$:
-\begin{itemize}
-\item $R^1_a=\emptyset$ by \eqref{eq:nocapP};
-\item for $v\in B\setminus\{a\}$: $Q\subseteq R_v$, so $|R^1_v|\le\kappa+1-q=s+1$ by (b);
-\item for $v\in A$: $R_v\cap Q=\emptyset$, $Q\subseteq R_a$ and $R^1_a=\emptyset$, so $R^1_v\cup Q\subseteq R_v\sd R_a$ and $|R^1_v|\le s$ by (c).
-\end{itemize}
-The $2(s+1)$ caps have degree at least $\kappa$. By \eqref{eq:nonends},
-\[
-2\kappa(s+1)\le(\kappa-1)(s+1)+s(s+1+t_2-b')+\eta(F') ,
-\]
-that is, using $\kappa+1-s=q+1$ and Lemma~\ref{lem:capB}(iii),
-\begin{equation}\label{eq:star7}
-(s+1)(q+1)+s(b'-t_2)\ \le\ \eta(F')\ \le\ \min\bigl(2(s+1),\,\kappa b'\bigr) .
-\end{equation}
-Suppose $t_2\le q+1$. Then the left side is at least $q+1+sb'$. From $\eta\le\kappa b'=(s+q)b'$ we get $q+1\le qb'$, so $b'\ge2$. From $\eta\le2(s+1)$ we get $s(b'-2)\le1-q$, which forces $q=1$ and $b'=2$. Then \eqref{eq:star7} reads $2(s+1)+s(2-t_2)\le2(s+1)$, so $t_2=2$ and all inequalities used are equalities.
+We can now apply Lemma~\ref{upper} in Appendix~\ref{forestbound}.
+Together with $k\ge2c+1$, its conclusion $k\le4c-5$ excludes
+$c=1,2$. In the remaining cases we have $a<2c$.
 
-\emph{Equality case: $q=1$, $t_2=2$, $b'=2$, $s=\kappa-1$.} Here $Q=\{x\}$, $P=\{a\}$, and:
-(e1) every $v\in B\setminus\{a\}$ has $|R^1_v|=\kappa$, hence $R_v=R^1_v\cup\{x\}$ by (b) and $W_v=\emptyset$;
-(e2) every non-end $v\in A$ has $|R^1_v|=\kappa-1$;
-(e3) $\eta(F')=2\kappa$.
-
-By \eqref{eq:nocapP}, $R_a=\{x\}\cup W_a$. For $v\in B\setminus\{a\}$, $R_v\sd R_a=R^1_v\cup W_a$ has size $\kappa+|W_a|\le\kappa$; so $W_a=\emptyset$ and $R_a=\{x\}$. For a non-end $v\in A$, $|R_v\sd R_a|=|R_v|+1\le\kappa$; with (e2), $W_v=\emptyset$. Let $y\in T^2$. All neighbours of $y$ are ends of non-$P$ blocks of $F'$; in particular its two $F'$-neighbours are ends, so the block of $y$ is $g\,y\,g'$ and contains no cap. Then $b^0\ge1$ and $\eta(F')\le\kappa(b'-b^0)\le\kappa<2\kappa$, contradicting (e3).
-\end{proof}
-
-\subsection{The trivial-end count}
-
-\begin{lemma}\label{lem:30}
-Let $F'\in\cO_P$.
-\begin{itemize}
-\item[(a)] If $F'$ has no trivial non-$P$ block, then $(\kappa+1)(r-t_2)\le\ell+3n-\kappa$.
-\item[(b)] If $c$ is a trivial end of a non-$P$ block of $F'$, put $s_v(c)=|W_v\sd R_c|$ for $v\in K$. Then
-\[
-\sum_{v}s_v(c)\ \le\ \kappa(t_2-1-b')+\min\bigl(\kappa(b'-b^0),\,2n\bigr),
-\]
-the sum being over $v\in B$ and over the vertices $v\in A$ that are not ends. In particular $t_2\ge1+b^0$.
-\end{itemize}
-\end{lemma}
-\begin{proof}
-The $2n$ caps have degree sum at least $2\kappa n$, and $e(Q,B)\ge\kappa q$.
-
-(a) Here $b'=r$. By (b), $|R^1_v|\le\kappa+1-|R_v\cap Q|$ for $v\in B$, so the rows of $B$ contribute at most $\ell(\kappa+1)-\kappa q=\kappa(n-1)+\ell$. The $n+t_2-r$ non-ends of $A$ contribute at most $\kappa+1$ each, the ends at most $2n$. Hence $2\kappa n\le\kappa(n-1)+\ell+(\kappa+1)(n+t_2-r)+2n$.
-
-(b) By Lemma~\ref{lem:capB}(i), $R_c\subseteq T^2$. So for $v\in K\setminus\{c\}$, (c) gives $|R^1_v|+|R_v\cap Q|+s_v(c)\le\kappa$. The rows of $B$ contribute at most $\kappa\ell-\kappa q-\sum_Bs_v=\kappa(n-1)-\sum_Bs_v$, the non-ends of $A$ at most $\kappa-s_v$ each, and the ends at most $\min(\kappa(b'-b^0),2n)$. Thus
-$2\kappa n\le\kappa(n-1)+\kappa(n+t_2-b')+\min(\kappa(b'-b^0),2n)-\sum_vs_v(c)$. Bounding the minimum by $\kappa(b'-b^0)$ gives $0\le\kappa(t_2-1-b^0)$.
-\end{proof}
-
-\begin{corollary}\label{cor:301}
-If $(\kappa+1)r>\ell+3n-\kappa$, then $t_2\ge1$.
-\end{corollary}
-\begin{proof}
-If $t_2=0$, part (a) fails, so $F$ has a trivial non-$P$ block, and part (b) gives $t_2\ge1$.
-\end{proof}
-
-\begin{lemma}[extraction]\label{lem:extract}
-Let $F'\in\cO_P$ and let $y\in T^2$ be adjacent to two distinct trivial ends $c,c'$ of non-$P$ blocks of $F'$. Then there is $F_2\in\cO_P$ in which $c\,y\,c'$ is a block. All blocks of $F'$ other than $\{c\}$, $\{c'\}$ and the block of $y$ are blocks of $F_2$. In particular $b^0(F_2)\ge1$.
-\end{lemma}
-\begin{proof}
-Let $g,g'\in A$ be the $F'$-neighbours of $y$. Rotate $y$ onto $c$ deleting $yg$, then onto $c'$ deleting $yg'$. Both are rotations in $\cO_P$ since $c$, $c'$ are ends of other non-$P$ blocks.
-\end{proof}
-
-\begin{corollary}\label{cor:302}
-Assume $(\kappa+1)(r-1)>\ell+3n-\kappa$, $r\ge3+2n/\kappa$ and $4n<\kappa(\kappa-1)$. Then $t_2\ne1$.
-\end{corollary}
-\begin{proof}
-Let $T^2=\{y\}$. By Lemma~\ref{lem:30}(a), every member of $\cO_P$ has a trivial non-$P$ block. For $F$ and any trivial end $c$, Lemma~\ref{lem:30}(b) gives $\sum_vs_v(c)\le\min(-\kappa b^0,\,2n-\kappa b')$. So $\sum_vs_v(c)=0$ and $b'\le2n/\kappa$; hence there are at least $3$ trivial ends.
-
-Suppose $y$ is adjacent to at most one trivial end, and pick a trivial end $c$ not adjacent to $y$; then $R_c=\emptyset$. Every neighbour $v$ of $y$ in $B$, or among the non-ends of $A$, has $s_v(c)=1$; so there is none. Thus $d(y)\le1+2b'\le1+4n/\kappa<\kappa$, contradicting (a).
-
-So $y$ is adjacent to two trivial ends. Lemma~\ref{lem:extract} gives $F_2\in\cO_P$ with $b^0\ge1$; it has a trivial non-$P$ block, so Lemma~\ref{lem:30}(b) gives $t_2\ge2$, a contradiction.
-\end{proof}
-
-\begin{theorem}\label{thm:31}
-Let $q=1$, $\ell=\kappa+j$ with $j\in\{1,2\}$, $\kappa\ge12$ and $r\ge6$. Then $t_2\ge3$.
-\end{theorem}
-\begin{proof}
-Here $Q=\{x\}$, $P=\{a\}$ with $a\in N(x)$, and $n=\ell$. We have $\ell+3n-\kappa=3\kappa+4j\le3\kappa+8$.
-
-\emph{$t_2=0$} is excluded by Corollary~\ref{cor:301}, as $6(\kappa+1)>3\kappa+8$.
-\emph{$t_2=1$} is excluded by Corollary~\ref{cor:302}: $5(\kappa+1)>3\kappa+8$, $3+2n/\kappa<6$, and $4(\kappa+2)<\kappa(\kappa-1)$.
-
-\emph{$t_2=2$.} Let $T^2=\{y_1,y_2\}$, $d=d(x)\ge\kappa$ and $W=B\setminus N(x)$, so $|W|=\ell-d\le j$.
-
-\emph{Step 0.} By Lemma~\ref{lem:30}(a), a member without a trivial non-$P$ block would have $(\kappa+1)(r-2)\le3\kappa+8$, so $r\le5$. Hence every member has one.
-
-\emph{Step 1.} By Lemma~\ref{lem:Pend} with $a'=a''=a$, every cap adjacent to $a$ has $u_t\in W$. Each $w\in W$ is not on $P$ and has exactly two $F$-neighbours. So $|R^1_a|\le2(\ell-d)$.
-
-\emph{Step 2.} Let $F'\in\cO_P$ and let $c$ be a trivial end. As in Lemma~\ref{lem:30}(b), but with the row of $a$ bounded by Step 1: the $d-1$ vertices $v\in N(x)\setminus\{a\}$ have $|R^1_v|\le\kappa-1-s_v(c)$, and the $\ell-d$ vertices of $W$ have $|R^1_v|\le\kappa-s_v(c)$. So the rows of $B$ contribute at most
-\[
-2(\ell-d)+(d-1)(\kappa-1)+(\ell-d)\kappa-\textstyle\sum_{B\setminus\{a\}}s_v
-=\kappa\ell-\kappa+2\ell-3d+1-\sum_{B\setminus\{a\}}s_v
-\le\kappa\ell-2\kappa+2j+1-\sum_{B\setminus\{a\}}s_v .
-\]
-With the bounds for $A$ from Lemma~\ref{lem:30}(b) we get, summing over $v\in B\setminus\{a\}$ and the non-ends $v\in A$,
-\begin{equation}\label{eq:M}
-\sum_vs_v(c)\ \le\ 2j+1+\kappa(t_2-2-b')+\min\bigl(\kappa(b'-b^0),\,2\kappa+2j\bigr) .
-\end{equation}
-
-\emph{Step 3.} Put $t_2=2$ in \eqref{eq:M}. Bounding the minimum by $\kappa(b'-b^0)$ gives $0\le2j+1-\kappa b^0$, so $b^0=0$ in every member, and then $\sum_vs_v(c)\le2j+1\le5$. Bounding it by $2\kappa+2j$ gives $0\le4j+1+\kappa(2-b')$, so $b'\le2$ and there are at least $r-2\ge4$ trivial ends.
-
-\emph{Step 4.} Suppose $y_1$ is adjacent to at most one trivial end of $F$; pick a trivial end $c$ not adjacent to $y_1$. Among the at least $\kappa$ neighbours of $y_1$, at most one is $a$, at most one is a trivial end, and at most $2b'\le4$ are ends of non-trivial blocks. The remaining at least $\kappa-6\ge6$ neighbours $v$ lie in $B\setminus\{a\}$ or are non-ends of $A$, and each has $y_1\in W_v\setminus R_c$, so $s_v(c)\ge1$. This contradicts $\sum_vs_v(c)\le5$.
-
-\emph{Step 5.} So $y_1$ is adjacent to two trivial ends, and Lemma~\ref{lem:extract} gives a member with $b^0\ge1$, contradicting Step 3.
-\end{proof}
-
-\subsection{The case $\ell=\kappa$, $q=1$, $t_2\in\{3,4\}$}
-
-In this subsection $\ell=\kappa$ and $q=1$. Thus $B=N(x)$, $Q=\{x\}$, $P=\{a\}$, $n=\kappa$, there are $2\kappa$ caps, $m=2\kappa+1+t_2$, and by \eqref{eq:nocapP} $R_a=\{x\}\cup W_a$. For $F'\in\cO_P$ let $i(F')=b'-b^0$ be the number of non-trivial non-$P$ blocks containing a cap; by Lemma~\ref{lem:capB}(iii), $\eta(F')\le\min(2\kappa,\kappa\, i(F'))$.
-
-\begin{lemma}\label{lem:counts}
-Let $F'\in\cO_P$.
-\begin{itemize}
-\item[(0)] $\eta(F')\ge2\kappa-(\kappa-1)(t_2-b')$. Hence $b'\le t_2$ and $F'$ has at least $r-t_2$ trivial non-$P$ blocks.
-\item[(I)] If $c$ is a trivial end of a non-$P$ block of $F'$, then
-\[
-\eta(F')\ \ge\ 3\kappa-1-(\kappa-1)(t_2-b')+S(c),\qquad S(c)=\!\!\sum_{v\in B\setminus\{a\}}\!\!|W_v\sd R_c|+\!\!\sum_{\substack{v\in A\\ \text{non-end}}}\!\!|W_v\sd W_a| .
-\]
-Consequently $t_2-b'\ge1$; if $t_2-b'=2$ then $i(F')\ge2$; if $t_2-b'=3$ then $i(F')\ge1$; and if $t_2-b'=1$, then $i(F')\ge2$, $\eta(F')=2\kappa$ and:
-\begin{itemize}
-\item[(E1)] $W_v=R_c$ for every $v\in B\setminus\{a\}$ and every trivial end $c$; so all trivial ends have a common row $Y_0\subseteq T^2$;
-\item[(E2)] $W_v=W_a$ for every non-end $v\in A$, and $|W_a\sd Y_0|\le1$.
-\end{itemize}
-\end{itemize}
-\end{lemma}
-\begin{proof}
-We use the following bounds, all from (c). For $v\in B\setminus\{a\}$: against $a$ (both rows contain $x$, and $R^1_a=\emptyset$), $|R^1_v|\le\kappa$; against a trivial end $c$ (where $x\in R_v\setminus R_c$ and $R_c\subseteq T^2$), $|R^1_v|\le\kappa-1-|W_v\sd R_c|$. For $v\in A$: against $a$ (where $x\in R_a\setminus R_v$), $|R^1_v|\le\kappa-1-|W_v\sd W_a|$; against a trivial end $c\ne v$, $|R^1_v|\le\kappa-|W_v\sd R_c|$. The caps have degree sum at least $2\kappa^2$, and there are $\kappa+t_2-b'$ non-ends in $A$.
-
-(0) $2\kappa^2\le\kappa(\kappa-1)+(\kappa-1)(\kappa+t_2-b')+\eta$, which rearranges as stated; with $\eta\le2\kappa$ it gives $b'\le t_2$.
-
-(I) $2\kappa^2\le(\kappa-1)^2+(\kappa-1)(\kappa+t_2-b')+\eta-S(c)$, and $(\kappa-1)(2\kappa-1)=2\kappa^2-3\kappa+1$. The consequences follow from $\eta\le\min(2\kappa,\kappa\,i)$: for $t_2-b'\le0$ we would need $\eta\ge3\kappa-1>2\kappa$; for $t_2-b'=2$, $\eta\ge\kappa+1$; for $t_2-b'=3$, $\eta\ge2$; for $t_2-b'=1$, $\eta\ge2\kappa+S(c)$, so $\eta=2\kappa$, $S(c)=0$ and all bounds used are tight. Then (E1) and the first part of (E2) are $S(c)=0$. For a non-end $v\in A$ (there are $\kappa+1$ of them), tightness gives $|R^1_v|=\kappa-1$, and the bound against a trivial end $c$ gives $|W_a\sd Y_0|=|W_v\sd R_c|\le1$.
-\end{proof}
-
-\begin{theorem}\label{thm:32}
-The case $\ell=\kappa$, $q=1$, $t_2=3$ is impossible if $\kappa\ge5$ and $r\ge5$.
-\end{theorem}
-\begin{proof}
-By Lemma~\ref{lem:counts}(0) every member of $\cO_P$ has $b'\le3$ and at least $r-3\ge2$ trivial ends. By (I): $b'=3$ is impossible; $b'=1$ would need $i\ge2>b'$; $b'=0$ would need $i\ge1>b'$. So every member has $b'=2$, both non-trivial non-$P$ blocks contain caps, and (E1), (E2) hold.
-
-Work in $F$. If $Y_0=\emptyset$, then $|W_a|\le1$ by (E2); pick $y\in T^2\setminus W_a$. By (E1), (E2), $y$ has no neighbour in $B$, none among the non-ends of $A$ and none among the trivial ends. So $d(y)\le2b'=4<\kappa$, contradicting (a). Hence there is $y\in Y_0$. It is adjacent to all trivial ends, of which there are $r-2\ge2$. Lemma~\ref{lem:extract} gives a member with a non-trivial non-$P$ block without caps, a contradiction.
-\end{proof}
-
-\begin{theorem}\label{thm:33}
-The case $\ell=\kappa$, $q=1$, $t_2=4$ is impossible if $\kappa\ge13$ and $r\ge8$.
-\end{theorem}
-\begin{proof}
-\emph{Step 1.} By Lemma~\ref{lem:counts}, every member has $b'\le3$ and at least $r-3\ge5$ trivial ends. Let $F'$ be a member with $b^0\ge1$, so $i\le b'-1$. By (I), $b'=2$ would need $i\ge2$ and $b'=1$ would need $i\ge1$; so $b'=3$, $i=2$, exactly one non-trivial block has no cap, and (E1), (E2) hold for $F'$.
-
-\emph{Step 2: in no member is a point of $T^2$ adjacent to two trivial ends.} Suppose $y\in T^2$ is adjacent to trivial ends $c,c'$ of a member. Lemma~\ref{lem:extract} gives a member $F''$ with the cap-less block $c\,y\,c'$. By Step 1, $F''$ satisfies (E1), (E2) with a common row $Y_0''$ of its at least $5$ trivial ends. If some $y'\ne y$ lies in $Y_0''$, then $y'$ is not in the block $c\,y\,c'$ and is adjacent to two trivial ends of $F''$; a second extraction keeps $c\,y\,c'$ and gives a member with two cap-less non-trivial blocks, contradicting Step 1. So $Y_0''\subseteq\{y\}$, and by (E2) $|W_a\cup Y_0''|\le2$. Pick $y'\in T^2\setminus(W_a\cup Y_0'')$. By (E1), (E2) it has no neighbour in $B$, none among the non-ends of $A$, none among the trivial ends of $F''$. So $d(y')\le2\cdot3<\kappa$, contradicting (a).
-
-\emph{Step 3.} Fix a member $F'$. Its at least $5$ trivial ends have rows inside $T^2$, pairwise disjoint by Step 2. As $|T^2|=4$, these rows have total size at most $4$, and some trivial end $c_0$ has $R_{c_0}=\emptyset$. By (c) against $c_0$, $|R_v|\le\kappa$ for all $v\in K$.
-
-\emph{Step 4.} Sum the degrees of the $2\kappa+4$ points of $T^1\cup T^2=I\setminus\{x\}$; the total is at least $\kappa(2\kappa+4)$. The contributions of the rows, restricted to $I\setminus\{x\}$, are at most: $4$ for $a$; $\kappa-1$ for each of the $\kappa-1$ vertices of $B\setminus\{a\}$; $\kappa$ for each of the $\kappa+4-b'$ non-ends of $A$; $4$ in total for the trivial ends; and $\eta(F')+4\cdot2b'$ for the ends of non-trivial blocks. Hence
-\[
-\kappa(2\kappa+4)\le8+(\kappa-1)^2+\kappa(\kappa+4-b')+\eta(F')+8b',\qquad\text{i.e.}\qquad \eta(F')\ \ge\ 2\kappa-9+b'(\kappa-8) .
-\]
-With $\eta(F')\le\min(2\kappa,\kappa b')$ and $b'\in\{0,1,2,3\}$ this requires, respectively, $2\kappa-9\le0$, $3\kappa-17\le\kappa$, $4\kappa-25\le2\kappa$, $5\kappa-33\le2\kappa$. All four fail for $\kappa\ge13$.
-\end{proof}
-
-\begin{theorem}[sub-case B]\label{thm:Bkill}
-Let $\kappa\in\{12,13,14\}$ and assume \eqref{eq:S1}. If the parameters $(k,m,\ell,q,t_2)$ of sub-case B satisfy $\ell=\kappa$ and $t_2\le q+1$, or form one of the tuples of Table~\ref{tab:B}, we have a contradiction.
-\end{theorem}
-\begin{proof}
-Tuples with $\ell=\kappa$ and $t_2\le q+1$ contradict Theorem~\ref{thm:27}. For each tuple of Table~\ref{tab:B} the table names the result that applies, and its numerical hypotheses are verified in the last column.
-\end{proof}
-
-\section{Computations}\label{sec:comp}
-
-\subsection{The three families of linear programs}
-
-Each of the systems $\textsf{zend}(\kappa,k,m,p,q)$ (Proposition~\ref{prop:zend}), $\textsf{LP-A}(\kappa,k,m,p,q)$ (Proposition~\ref{prop:LPA}) and $\textsf{zr}(\kappa,k,m,\ell,q)$ (Proposition~\ref{prop:zr}) is a system of linear equations and inequalities with rational coefficients in non-negative unknowns indexed by types. For reference, the constraints are:
-
-\begin{itemize}
-\item \textsf{zend}: parameters with $\kappa+1\le p\le k-1$, $\max(2,2\kappa+4-m)\le q\le p-1$, $2p\le m+q-2$; types $0\le\alpha\le p$, $1\le\beta\le k-p$, $\kappa\le\alpha+\beta\le m-1$; constraints $\sum n=m-q$, $\sum\alpha n\le p+\kappa\delta$, $\sum\beta n\le(k-p)\min(\kappa+1,1+2\kappa\delta/p)$, $\sum c(\alpha,\beta)n\le\kappa(k-p)\delta$, where $\delta=p-q$.
-\item \textsf{LP-A}: parameters with $\kappa\le p\le k-1$, $\max(1,2\kappa+4-m)\le q\le p-1$, $t_2=m-2p+q-4\ge0$; the same types, in two classes; constraints $\sum n^1=2(p-q+2)$, $\sum n^2=t_2$, $n^2_{\alpha,\beta}=0$ for $\beta=1$, $\sum_\beta n^1_{0,\beta}\le2$, and the three inequalities above for $n=n^1+n^2$.
-\item \textsf{zr}: parameters with $\kappa\le\ell\le k-1$, $1\le q\le\ell-1$, $t_2=m-2\ell-2+q\ge0$; types $0\le\alpha\le\ell$, $1\le\beta\le k-\ell$, $\kappa\le\alpha+\beta\le m-1$; the four constraints of \textsf{zend} with $p$ replaced by $\ell$, and $\sum_{\beta\ge2}n\ge t_2$.
-\end{itemize}
-
-Every constraint in these lists is proved above: Lemma~\ref{lem:partition} gives the three sum inequalities and the type bounds; the parameter ranges are (N1), (N2), (S2), (S3); the lower bound on $q$, the strict Hall condition and Theorem~\ref{thm:orbit}(iv); and Lemma~\ref{lem:shortest}.
-
-\paragraph{Certificates.} Write a system as: find $n\ge0$ with $Mn\le b_1$ and $M'n=b_2$. A \emph{Farkas certificate} of infeasibility is a pair of rational vectors $\lambda\ge0$, $\mu$ with $\lambda^{\!\top}M+\mu^{\!\top}M'\ge0$ componentwise and $\lambda^{\!\top}b_1+\mu^{\!\top}b_2<0$. If $n\ge0$ were feasible, then $0\le(\lambda^{\!\top}M+\mu^{\!\top}M')n\le\lambda^{\!\top}b_1+\mu^{\!\top}b_2<0$. By Farkas' lemma \cite{Schrijver} every infeasible system has such a certificate. Checking one requires only exact rational arithmetic.
-
-\subsection{Results}
-
-\begin{fact}[region]\label{fact:region}
-$|\cR_{12}|=69$, $|\cR_{13}|=82$ and $|\cR_{14}|=99$ (script \texttt{region.py}, integer arithmetic).
+\subsection*{The finite range}
+\begin{fact}\label{finite}
+For each $3\le c\le11$ no tuple survives the following scan.
 \end{fact}
-
-\begin{fact}[\textsf{zend}]\label{fact:zend}
-For $\kappa\in\{12,13,14\}$ and every $(k,m)\in\cR_\kappa$, every system $\textsf{zend}(\kappa,k,m,p,q)$ is infeasible, with an exact Farkas certificate, except for the tuples of Table~\ref{tab:Z}. These all have $(p,q)=(\kappa+1,2)$ and $m=2\kappa+2$.
-\end{fact}
-
-\begin{fact}[\textsf{LP-A}]\label{fact:LPA}
-For $\kappa\in\{12,13,14\}$ and every $(k,m)\in\cR_\kappa$, every system $\textsf{LP-A}(\kappa,k,m,p,q)$ is infeasible, with an exact Farkas certificate, except for the tuples of Table~\ref{tab:A}.
-\end{fact}
-
-\begin{fact}[\textsf{zr}]\label{fact:zr}
-For $\kappa\in\{12,13,14\}$ and every $(k,m)\in\cR_\kappa$, every system $\textsf{zr}(\kappa,k,m,\ell,q)$ is infeasible, with an exact Farkas certificate, except for tuples with $\ell=\kappa$ and $t_2\le q+1$ and the tuples of Table~\ref{tab:B}.
-\end{fact}
-
-The numbers of infeasible instances, each with a verified certificate, are:
-\begin{center}
-\begin{tabular}{l|ccc}
-family & $\kappa=12$ & $\kappa=13$ & $\kappa=14$\\\hline
-\textsf{zend} & 3073 & 4381 & 6509\\
-\textsf{LP-A} & 2476 & 3602 & 5459\\
-\textsf{zr} & 3661 & 5143 & 7507
+\begin{proof}
+The accompanying standard Python program \texttt{verify.py} uses exact
+integer operations. By \eqref{range}, loop over $2c+1\le k\le4c-5$ and
+$c+2\le m\le k-1$. Reject pairs violating \eqref{plot}. Both choices
+$h=0,1$ are included. Since $N(x)\subseteq B$ and $A\ne\emptyset$,
+$c\le p\le k-1$. Strict Hall on $Q$ gives $1\le q\le p-1$.
+By \eqref{counts}, $t=m-2p+q-4+2h\ge0$, so the lower limit for $q$
+can be raised to $\max(1,2p+4-2h-m)$. All other variables are determined.
+For clarity, the following table gives the rejection tests in evaluation order,
+where $C=(c+1)(k-2r)+2n$.
+\begin{center}\small
+\begin{tabular}{ll}
+\hline
+Reject if & Source\\\hline
+$2mc(k-c)-2LD>ck(k-1)$ & \eqref{plot}\\
+$h=1,\ p=c,\ t<r$ & \eqref{special}\\
+$C<c(m-t)$ & \eqref{cap}\\
+$C+2rt<cm$ & \eqref{all}\\
+$pcm>p((c+1)p+e)+2ce(p-q)$ & \eqref{rows}, $p>0$\\
+$(m-q)(4c(k-c)-w^2)>4LD+8ce(p-q)$ & \eqref{cross}\\\hline
 \end{tabular}
 \end{center}
-
-\subsection{How to reproduce}
-
-Run the scripts from the \texttt{scripts} directory with Python~3, NumPy, and SciPy~1.9 or later.
-\begin{enumerate}
-\item Run \texttt{python3 region.py} to enumerate $\cR_\kappa$ from (R1), (R2), \eqref{eq:P1} and \eqref{eq:P2}.
-\item For each $\kappa\in\{12,13,14\}$, run \texttt{cert.py} with $\kappa$ followed by each of the modes \texttt{zend}, \texttt{A}, and \texttt{B}, for example \texttt{python3 cert.py 12 zend}. The script enumerates the systems and solves them with SciPy's HiGHS interface. It treats every instance reported feasible by the solver as a survivor. For each other instance, it uses HiGHS to find candidate Farkas multipliers, then rationalises, adjusts, and checks them in exact arithmetic within the same run. The script prints the totals and reports any failure as \texttt{NOCERT}. A successful reproduction matches the certificate counts above and has no \texttt{NOCERT} lines.
-\item In mode \texttt{A}, the scripts use the aggregate variables $n=n^1+n^2$ with the additional bound $\sum_{\alpha\ge1,\beta}n_{\alpha,\beta}\ge2(p-q+2)-2$, which follows from \textup{(A1)} and \textup{(A2)}. This relaxation allows the exact certificates to exclude the corresponding two-class systems, and every surviving tuple of the relaxation is covered by Theorem~\ref{thm:Akill}.
-\item For each $\kappa$, run \texttt{allkill.py} with $\kappa$ as its argument, for example \texttt{python3 allkill.py 12}. It obtains the survivor tuples from the output of \texttt{ep2.py} (modes \texttt{zend} and \texttt{A}) and \texttt{zr.py}. It checks the numerical hypotheses of Theorem~\ref{thm:rigidkill} for \textsf{zend}, Corollary~\ref{cor:TN} and Theorem~\ref{thm:A21} for \textsf{LP-A}, and Theorems~\ref{thm:27}, \ref{thm:32}, \ref{thm:33}, \ref{thm:31} and Corollaries~\ref{cor:301}, \ref{cor:302} for \textsf{zr}. The expected output ends with \texttt{UNKILLED: []}.
-\end{enumerate}
-
-\begin{remark}
-A certificate proves infeasibility of the system as generated. In addition to the hand proofs and the cited inputs of Section~\ref{sec:setting}, the argument relies on the generators covering the stated parameter ranges and implementing the stated constraints or the valid relaxation described above. The smallest numerical margins in the hand arguments are in Lemma~\ref{lem:counts}(I) (the case $t_2-b'=2$ at $\kappa=13$ fails by $1$) and in Step~4 of Theorem~\ref{thm:33} (the case $b'=2$ at $\kappa=14$ fails by $3$).
-\end{remark}
-
-\section{Proof of the main theorem}\label{sec:proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Let $\kappa\in\{12,13,14\}$. By Lemma~\ref{lem:translate} it suffices to show that every member of $\cS_\kappa$ is traceable. Suppose not, and let $G$ be a non-traceable member of $\cS_\kappa$ with the fewest vertices. By Proposition~\ref{prop:range} and Lemma~\ref{lem:plotkin}, $(k,m)\in\cR_\kappa$, and the standing assumptions of Section~\ref{sec:setting} hold.
-
-\emph{Step 1.} By Computational Fact~\ref{fact:zend} the hypothesis of Theorem~\ref{thm:step1} holds for $(k,m)$. Hence \eqref{eq:S1} holds: $\deg_F(z)=2$ for all $x\in I$ and $F\in\fF(x)$.
-
-\emph{Step 2.} Fix $x\in I$ and $F\in\fF(x)$ (Lemma~\ref{lem:nonempty}), and form the orbit $\cO$ and the set $E$ of Section~\ref{sec:A}. Either $N(x)\cap E=\emptyset$ or $N(x)\cap E\ne\emptyset$.
-
-\emph{Sub-case A.} By Proposition~\ref{prop:LPA}, the system $\textsf{LP-A}(\kappa,k,m,p,q)$ is feasible. By Computational Fact~\ref{fact:LPA}, $(k,m,p,q)$ is in Table~\ref{tab:A}. This contradicts Theorem~\ref{thm:Akill}.
-
-\emph{Sub-case B.} By Proposition~\ref{prop:zr}, the system $\textsf{zr}(\kappa,k,m,\ell,q)$ is feasible. By Computational Fact~\ref{fact:zr}, either $\ell=\kappa$ and $t_2\le q+1$, or $(k,m,\ell,q,t_2)$ is in Table~\ref{tab:B}. This contradicts Theorem~\ref{thm:Bkill}.
-
-So no counterexample exists.
+Running \texttt{python verify.py} returns zero survivors for each of
+$3,4,5,6,7,8,9,10,11$. Every minimal counterexample in this range
+would give a surviving tuple, a contradiction.
 \end{proof}
 
-\paragraph{Acknowledgements.} Most of the arguments, their written form and the computer programs were developed with the assistance of Claude, an AI system made by Anthropic, which also carried out the computations and the internal audits of the proof; the author directed the work, contributed the shortest-block lemma (Lemma~\ref{lem:shortest}) and an independent count for the survivors with $q=1$ and $\ell>\kappa$ of Table~\ref{tab:B}, and checked the manuscript. All responsibility for the content lies with the author. We thank D.~Torcivia for making his preprint and repository available.
+\subsection*{The unbounded range}
+Assume henceforth $c\ge12$. If $s\ge c$, then $L=0$ in \eqref{plot}
+gives $b\le(a^2-k)/(2(c+a))<2c/3$, using $a<2c$.
+
+First \eqref{cap} and \eqref{all} simplify, respectively, to
+\begin{align}
+ c(s+4-2h-t)&\le4c+2b-s-q-t-4+2h,\label{one}\\
+ c(s-2h)&\le2b-s-q-4+2h+(2r-1)t.\label{two}
+\end{align}
+Indeed $k-2r+2n=4c+2b-s-q-t-4+2h$.
+From \eqref{one}, $c(s-2h-t)\le s-t-5+2h$.
+If $s-2h-t\ge0$, the right side is at most $s-2h-t-1$,
+which is impossible. Thus
+\begin{equation}\label{low}
+ t\ge s+1-2h,\qquad q\ge s-b+2j+5-4h\ge 2j+1 .
+\end{equation}
+
+\begin{lemma}\label{half}
+We have $2q\le k$.
+\end{lemma}
+\begin{proof}
+With $\delta=p-q$ and $H=s+k/c$, \eqref{rows} yields
+\[
+ cm\le(c+1)p+e(1+2c\delta/p),\qquad p(e-H)\le2e\delta.
+\]
+By \eqref{counts} and \eqref{low},
+$e=\delta+2-h+t+r\ge\delta+2s+1$, so $e\ge2s+2$.
+Since $a=b+s\le2s$ and $c\ge12$, we have $k/c=2+a/c\le2+2s/c\le2+s/6$.
+Thus $H\le s+2+2s/c<2s+2$ because $s>0$.
+If $2q>k$, then $2\delta<p-e$, so
+$p(e-H)\le 2e\delta<e(p-e)$, giving $e^2<pH$. As $e-H>0$ and $H>0$,
+\[
+ e^2(e-H)<pH(e-H)\le 2He\delta\le2He(e-2s-1).
+\]
+Dividing by $e>0$ and collecting terms gives
+\[
+ e^2-3He+2H(2s+1)<0
+\]
+since $p(e-H)\le2e(e-2s-1)$. The discriminant is
+$H(9k/c-7s-8)$, negative for $s\ge2$ since $k/c\le2+s/6$.
+For $s=1$ we have $H\le19/6$. The quadratic is positive for $e\ge7$
+(it is at least $e^2-19e/2+19$). For $4\le e\le6$,
+$p\le2e(e-3)/(e-19/6)\le 12e/5$, where the second inequality reduces to $e\ge4$.
+Thus $k=p+e\le17e/5<25$, contradicting $k\ge2c+1$.
+\end{proof}
+
+Put $b_+=\max(0,b)$ and
+\[
+ M=4D\min(c,s+1)-b_+a^2 .
+\]
+If $w<0$ then $2j>a$ and \eqref{low} gives $q>b$.
+Otherwise $0\le w\le a$. Thus $(q-b)w^2\ge-b_+a^2$ in either case.
+For $s<c$, using $a\le2s$ and $b\le s$ gives
+\begin{equation}\label{M}
+ M\ge4s^2(c-s)+4cs+4k(s+1)>0.
+\end{equation}
+For $s\ge c$, $M\ge4c^3-(2c/3)(2c)^2>2ck$.
+By Lemma~\ref{half} the terms $4cj(k-2q)$ and $2caq$ are nonnegative.
+Consequently \eqref{cross} forces $t-s+2-2h<0$.
+The integral bounds $s+1-2h\le t\le s-3+2h$ from
+\eqref{low} and this strict inequality exclude $h=0$.
+Substitution into \eqref{counts} and \eqref{cross} gives
+\[
+ h=1,\qquad t=s-1,\qquad q=s-b+2j+1,\qquad M\le2ck.
+\]
+In particular $s<c$. If $j=0$, \eqref{special} would force
+$t\ge r=s+1$, contradicting $t=s-1$. Hence $j\ge1$.
+
+If $s\ge3$, \eqref{two} with $r=s+1$, $b\le s$ and $q\ge1$ gives
+$c(s-2)\le s-3+(2s+1)(s-1)=2s^2-4$.
+Hence $c\le2s+4+4/(s-2)\le2s+8$.
+If $c\le2s+2$, \eqref{M} already gives $M>2ck$.
+Otherwise $k\le2c+2s<3c$ and $c-s>c/2$, so
+\[
+ M-2ck\ge4s^2(c-s)+4cs-2k(c-2s-2)
+ >c(2s^2+4s-36).
+\]
+For $s\ge4$ this is positive. For $s=3$, $c\ge12$ gives
+$4s^2(c-s)\ge27c$, and $27c+12c>36c$ gives the same contradiction.
+
+It remains that $s=1$ or $2$. If $a\ge2$, then
+$2j(k-2q)+aq\ge2(k-2q)+2q\ge k$, contradicting \eqref{cross}
+since $M>0$. If $a=1$, then $k=2c+1$, $b=1-s$, $q=2s+2j$.
+The same contradiction follows if $(2j-1)(k-2q)\ge q$.
+For $j\le s$ this holds since $q\le8$ and $k\ge25$.
+For $j\ge s+1$ it holds whenever $k-2q\ge2$, since $4j-2\ge2s+2j$.
+By Lemma~\ref{half} and oddness of $k=2c+1$, the only remaining
+possibility is $k-2q=1$, i.e.\ $q=c$. Here
+\[
+ (q-b)w^2\ge c(c-5)^2\ge 2c^2=2cq,
+\]
+because $w=1+2s-c$ and $c\ge12$. This supplies even the full $2cq$
+needed to replace $a=1$ by $a=2$ in the positive term of \eqref{cross}.
+Indeed the remaining $4D\min(c,s+1)$ is strictly positive.
+This finishes the proof of Theorem~\ref{main}. \hfill$\square$
+
+
+\paragraph{Role of the threshold.}
+The structural argument, including \eqref{rows}, requires only $c\ge1$ and does not use the upper bound on $k$.
+In the analytic argument $c\ge12$ gives $2/c\le1/6$ and $k\ge25$
+in Lemma~\ref{half}. It also gives $(4/3)c^3>8c^2>2ck$ when $s\ge c$,
+$c-s\ge3c/4$ when $s=3$, the bound $k\ge25$ in the last small cases,
+and $(c-5)^2\ge2c$ since $(c-5)^2-2c=c(c-12)+25$.
+
+\subsection*{Lean formalization}
+The accompanying Lean~4 development uses finite sets of labels for the
+two parts, with distinct tags for clique vertices and points. A Hamiltonian
+path is a permutation of the vertex list with adjacent consecutive entries.
+An induced tree is built from a singleton by adding one leaf at a time.
+This describes precisely the nonempty induced trees, by successive leaf
+deletion. The theorem \texttt{Split199.wow199\_split} in \texttt{Final.lean}
+takes the graph, its positive connectivity, a nonempty clique, connectedness
+and the induced-tree bound as data and hypotheses. It includes the finite
+check and both low-connectivity cases.
+
+The formal proof uses a different order for some reductions.
+It adds cross edges while preserving nontraceability and proves the
+degree-sum bound for missing edges by reversing a path segment.
+It derives strict Hall and the bounds $2c+1\le k$ and $c+2\le m<k$
+before applying the forest argument. The counts with each possible
+omitted point give $d(x)\le m-1$. The remaining bound $k\le4c-5$
+then follows from the forest inequalities without assuming that bound
+in advance. Lemma~\ref{upper} follows this argument
+(\texttt{upper\_range} in \texttt{Upper.lean}).
 
 \appendix
-\section{Survivor tables}\label{sec:tables}
+\section{Reductions for a smallest counterexample}\label{appendix}
+We give proofs of the inputs from Torcivia \cite{T}. The labels in typewriter
+font refer to the source files specified in the bibliography. In this appendix
+$c$ is the class parameter denoted by $\kappa$ there. It need not equal the
+connectivity. We also derive the two low-connectivity cases here.
 
-In all tables $f=k-m+2$ and $r=k-m+1$. A range such as $35..43$ stands for all integers in it.
+\subsection{Translation and deletion}
+As in \texttt{sp-class}, $\mathcal S_c$ consists of split graphs with a fixed
+partition, $k\ge1$, point degrees at least $c$, row sizes at most $c+1$
+and pairwise row distances at most $c$, where $c\ge1$.
 
-\begin{table}[h]
-\centering
-\begin{tabular}{c|l|l}
-$\kappa$ & survivors $(k,m,p,q)$ & eliminated by\\\hline
-$12$ & none & ---\\
-$13$ & $(35,28,14,2)$, $(36,28,14,2)$ & Theorem~\ref{thm:rigidkill} ($m=2\kappa+2$)\\
-$14$ & $(35..43,\,30,15,2)$ & Theorem~\ref{thm:rigidkill} ($m=2\kappa+2$)
-\end{tabular}
-\caption{Feasible \textsf{zend} systems. In each case $(p,q)=(\kappa+1,2)$ is the only feasible pair at that $(k,m)$.}\label{tab:Z}
-\end{table}
+\begin{lemma}[\texttt{sp-translate}]
+For a split graph with $k\ge1$,
+\[
+ \operatorname{tree}(G)=\max\{1,\ 1+\max_u|R_u|,\ 
+ 2+\max_{u\ne v}|R_u\D R_v|\},
+\]
+omitting the last entry if $k=1$. If $G$ is not complete, then
+$\kappa(G)=\min_{x\in I}d(x)$. Every member of $\mathcal S_c$ is connected
+and satisfies $\operatorname{tree}(G)\le\kappa(G)+2$. Conversely a graph
+satisfying this hypothesis with $\kappa(G)=c\ge1$ belongs to $\mathcal S_c$.
+\end{lemma}
+\begin{proof}
+A tree meets the clique in at most two vertices, since three form a triangle.
+If it misses the clique it is a singleton. With one clique vertex $u$ it is
+contained in the star on $\{u\}\cup R_u$. With two clique vertices $u,v$
+each other vertex must see exactly one of them by connectivity and acyclicity.
+Both full constructions are induced trees, proving the formula.
+For a noncomplete graph every point has a nonneighbour, so deleting
+its neighbourhood disconnects the graph. Conversely if a separator leaves
+a clique vertex, all surviving clique vertices are in one component and a
+point in another has lost all its neighbours. A separator containing $K$
+already has size at least every point degree. This proves the connectivity
+formula, including disconnected graphs with connectivity zero.
+In the class, all points meet the clique, giving connectivity. For a
+noncomplete member the two formulas give the required bound, and for a
+complete member the tree order is at most two. Conversely the tree formula
+bounds the rows and distances, and minimum degree is at least connectivity.
+\end{proof}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{c|l|c|c|c|l}
-$\kappa$ & survivors $(k,m,p,q)$ & $h$ & $t_2$ & $f$ & eliminated by; check\\\hline
-$12$ & $(33..39,\,27,12,1)$ & $13$ & $0$ & $8..14$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $\le -77$\\
-$13$ & $(34..42,\,29,13,1)$ & $14$ & $0$ & $7..15$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $\le -69$\\
-$13$ & $(43,30,13,1)$ & $14$ & $1$ & $15$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $-167$\\
-$14$ & $(35..45,\,31,14,1)$ & $15$ & $0$ & $6..16$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $\le -59$\\
-$14$ & $(\{40..44,46\},\,32,14,1)$ & $15$ & $1$ & $10..14,\,16$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $\le -104$\\
-$14$ & $(37..41,\,30,14,2)$ & $14$ & $0$ & $9..13$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $\le -107$\\
-$14$ & $(48,33,15,1)$ & $16$ & $0$ & $17$ & Cor.~\ref{cor:TN}; \eqref{eq:N}: $-220$\\
-$14$ & $(48,33,14,1)$ & $15$ & $2$ & $17$ & Thm.~\ref{thm:A21} ($m=2\kappa+5$, $f\ge5$)
-\end{tabular}
-\caption{Feasible \textsf{LP-A} systems. The last column gives the value of (right side) $-$ (left side) of \eqref{eq:N}, at the smallest $f$ of the family; a negative value contradicts Corollary~\ref{cor:TN} since $t_2\le1$.}\label{tab:A}
-\end{table}
+\begin{lemma}[\texttt{sp-closed}(a),(c)]\label{closed}
+If $G\in\mathcal S_c$, then $G-x\in\mathcal S_c$ for $x\in I$ and
+$m\ge2$. Also $G[S\cup X]\in\mathcal S_c$ whenever
+$\emptyset\ne X\subseteq I$ and $N(X)\subseteq S\subseteq K$.
+Both partitions are induced by the original partition.
+\end{lemma}
+\begin{proof}
+Both operations preserve all neighbours of each remaining point, and
+the row sizes and row distances cannot increase on restriction.
+\end{proof}
 
-\begin{table}[h]
-\centering
-\begin{tabular}{c|l|c|c|l}
-$\kappa$ & survivors $(k,m,\ell,q,t_2)$ & $r$ & $n$ & eliminated by; check\\\hline
-\multicolumn{5}{l}{\emph{$\ell=\kappa$, $q=1$, $t_2\ge3$}}\\\hline
-$13$ & $(43,30,13,1,3)$ & $14$ & $13$ & Thm.~\ref{thm:32}; $r\ge5$\\
-$14$ & $(40..44,\,32,14,1,3)$, $(46,32,14,1,3)$ & $9..13,\,15$ & $14$ & Thm.~\ref{thm:32}; $r\ge5$\\
-$14$ & $(48,33,14,1,4)$ & $16$ & $14$ & Thm.~\ref{thm:33}; $\kappa\ge13$, $r\ge8$\\\hline
-\multicolumn{5}{l}{\emph{$\ell>\kappa$}}\\\hline
-$12$ & $(33..39,\,27,13,1,0)$ & $7..13$ & $13$ & Cor.~\ref{cor:301}; $13\cdot7>40$\\
-$13$ & $(34..42,\,29,14,1,0)$ & $6..14$ & $14$ & Cor.~\ref{cor:301}; $14\cdot6>43$\\
-$13$ & $(35,28,14,2,0)$, $(36,28,14,2,0)$ & $8,\,9$ & $13$ & Cor.~\ref{cor:301}; $14\cdot8>40$\\
-$13$ & $(43,30,14,1,1)$ & $14$ & $14$ & Cor.~\ref{cor:302}; $182>43$, $14\ge5.2$, $56<156$\\
-$14$ & $(35..43,\,30,15,2,0)$ & $6..14$ & $14$ & Cor.~\ref{cor:301}; $15\cdot6>43$\\
-$14$ & $(36..45,\,31,15,1,0)$ & $6..15$ & $15$ & Cor.~\ref{cor:301}; $15\cdot6>46$\\
-$14$ & $(40..44,\,32,15,1,1)$, $(46,32,15,1,1)$ & $9..13,\,15$ & $15$ & Cor.~\ref{cor:302}; $120>46$, $9\ge5.2$, $60<182$\\
-$14$ & $(48,33,15,1,2)$ & $16$ & $15$ & Thm.~\ref{thm:31}; $j=1$, $r\ge6$\\
-$14$ & $(48,33,16,1,0)$ & $16$ & $16$ & Cor.~\ref{cor:301}; $15\cdot16>50$
-\end{tabular}
-\caption{Feasible \textsf{zr} systems other than those with $\ell=\kappa$ and $t_2\le q+1$ (the latter are eliminated by Theorem~\ref{thm:27}). For Corollary~\ref{cor:301} the check is $(\kappa+1)r>\ell+3n-\kappa$ at the smallest $r$. For Corollary~\ref{cor:302} the three checks are $(\kappa+1)(r-1)>\ell+3n-\kappa$, $r\ge3+2n/\kappa$ and $4n<\kappa(\kappa-1)$. In every row $m=2\ell+2+t_2-q$.}\label{tab:B}
-\end{table}
+\subsection{Closure and strict Hall}
+For a balanced bipartite graph with parts of order $l\ge2$, adding a missing
+cross edge whose degree sum is at least $l+1$ preserves Hamiltonicity in
+both directions. Indeed, if a new Hamiltonian cycle uses that edge, deleting
+it gives an old spanning path $a_1b_1\cdots a_lb_l$ with the added edge
+$a_1b_l$. The indices $i$ with $a_1b_i$ present and those with $a_ib_l$
+present overlap by the degree sum. Replacing $a_ib_i$ by these two edges
+closes the two pieces into a cycle. Repeating until no addition is possible
+gives a closure. In particular if all missing cross edges meet the threshold,
+the closure is complete bipartite and the original graph has a Hamiltonian
+cycle.
 
+\begin{lemma}[\texttt{sp-hall}]
+For $G\in\mathcal S_c$, $c\ge1$, and $\emptyset\ne A_0\subsetneq K$,
+put $X=\{x\in I:N(x)\subseteq A_0\}$. Then $|X|\le|A_0|$, and equality
+implies traceability. If $G$ is nontraceable, then $|N(S)|\ge |S|+1$
+for every nonempty $S\subseteq I$ with $N(S)\ne K$.
+\end{lemma}
+\begin{proof}
+For $u\in A_0$ compare its row with any row outside $A_0$, which misses
+$X$. The distance bound gives $|R_u\cap X|\le c$. Therefore
+$c|X|\le\sum_{x\in X}d(x)=\sum_{u\in A_0}|R_u\cap X|\le c|A_0|$.
+In equality, writing $l=|X|$, the bipartite graph between $X$ and $A_0$
+is $c$-regular. The $c$ entries in $X$ exhaust the distance to every outside
+row. All rows therefore agree off $X$, and $I\setminus X$ consists of
+at most one point by the row bound and positive point degrees. If present,
+it sees all of $K$. Counting unordered pairs of rows in $A_0$ separated by
+each point of $X$ gives $lc(l-c)\le c\binom l2$, whence $c\le l\le2c-1$.
+If $l=1$, the unique cross edge gives a spanning path of $X\cup A_0$
+ending in $A_0$. If $l\ge2$, then $2c\ge l+1$ and the closure argument
+gives a Hamiltonian cycle on $X\cup A_0$. Break it at an edge to get
+such a path. In either case append the optional universal point, then
+all remaining clique vertices.
+Finally take $A_0=N(S)$ and use $S\subseteq X$ and the exclusion of equality.
+\end{proof}
+
+\subsection{The range used in the proof}
+\begin{lemma}[Parts of \texttt{sp-range}]\label{rangelem}
+Let $c\ge1$ and let $G$ be a nontraceable member of $\mathcal S_c$ of
+minimum order. Then $k\ge2c+1$, $c+2\le m\le k-1$ and
+$c\le d(x)\le m-1$ for every point.
+Deleting any point gives a traceable graph.
+\end{lemma}
+\begin{proof}
+A clique is traceable, as is a clique with one point of positive degree.
+Thus $m\ge2$ and point deletion gives traceability by \texttt{sp-closed}
+and minimality. Throughout, double counting gives
+\[
+ \sum_x d(x)\le(c+1)k,\qquad
+ \sum_x d(x)(k-d(x))=\sum_{\{u,v\}\subseteq K}|R_u\D R_v|
+ \le ck(k-1)/2 .
+\]
+As $(d-c)(k-d)\ge0$, we have $ck\le cd+d(k-d)$ for every point.
+Consequently $m\le c+1+(k-1)/2$. For $k\ge2c$ this gives $m\le k$
+by integrality. For $k<2c$, $cm\le(c+1)k$ gives $m<k+2$.
+Thus in all cases $m\le k+1$.
+
+\paragraph{Lower bound on $k$ and $m$ (\texttt{sp-pair}, \texttt{sp-count}, Claims 1--2).}
+Use a balanced bipartite graph of part size $l=k+1$, with parts
+$K\cup\{z\}$ and $I$ together with $l-m$ dummy vertices. Keep the original
+cross edges and make $z$ and all dummies universal to the opposite part.
+A Hamiltonian cycle would give a spanning path after removing $z$ and
+replacing every internal dummy by a clique edge between its two neighbours,
+dropping any terminal dummies. Thus the closure is incomplete.
+Choose a missing pair $u,x$ in the closure of maximum degree sum. Both
+vertices are original. Write their closure degrees as $k-\tau$ and $r_0+1$,
+respectively, and put $M=m-1-\tau$. The closure condition gives
+$c\le r_0\le\tau$, and the dummy neighbours of $u$ give $M\ge0$.
+Each of the $k-r_0$ clique nonneighbours of $x$ has closure degree at most
+$k-\tau$ by maximality, hence original row size at most $M$.
+If $M=0$, comparison with an empty row bounds every row by $c$, so
+$cm\le cr_0\le c(m-1)$, impossible. Thus $1\le M\le m-1-c$ and $m\ge c+2$.
+
+Using $\min(M,c+1)$ for these small rows and $c+1$ elsewhere,
+increasing $r_0$ to $\tau$ can only enlarge the bound. Hence
+\[
+ cm\le(k-\tau)M+\tau(c+1)=cm+f(M),\qquad
+ f(M)=M^2+(k-m-c)M+m-1-c .
+\]
+On $[1,m-1-c]$ the convex quadratic is bounded above by the larger
+endpoint value, namely the larger of $k-2c$ and $(m-1-c)(k-2c)$.
+Thus $k\ge2c$ and $m\le k$ as above.
+If $k=2c$, at least one of the $r_0$ original clique vertices adjacent
+to $x$ in the closure is not universal there. Otherwise all $\tau+1$
+points missing $u$ have closure degree at most $r_0+1$ by maximality,
+so see only those $r_0$ clique vertices and $z$. Their original neighbourhood
+is proper and of size at most $r_0\le\tau$, contradicting strict Hall.
+A nonuniversal one misses some point of closure degree at least $c+1$,
+so its original row size is at most $l-(c+1)-(l-m)=m-c-1\le c-1$.
+As $M\le c-1$, the preceding sum bound improves by two even after
+increasing $r_0$ to $\tau$. Thus $f(M)\ge2$, contradicting the zero
+endpoint values.
+
+\paragraph{Point degrees and the strict upper bound on $m$ (Claims 5--6).}
+Fix $y\in I$. By minimality after point deletion, close a Hamiltonian path
+of $G-y$ through $z$ and remove the clique edges as in Section~2.
+The two-block observation applies with $y$ omitted, since its proof
+requires only nontraceability. At most two free slots (degree deficits
+from two) lie in $N'(y)$, since each block has two. Hence the forest
+degree sum there is at least $2(d(y)+1)-2$ and at most $2(m-1)$.
+This proves $d(y)\le m-1$.
+If $m=k$, the concave function $(c-1)d+d(k-d)$ has value $c(k-1)$
+at both endpoints $c,k-1$ of the degree interval. Summing its lower
+bound and using the two double counts gives
+$kc(k-1)\le(c-1)(c+1)k+ck(k-1)/2$. Thus $k-1\le2c-2/c<2c$,
+contradicting $k\ge2c+1$.
+
+\end{proof}
+
+\subsection{The clique bound from the forest inequalities}\label{forestbound}
+\begin{lemma}\label{upper}
+Let $c\ge1$ and let $G$ be a nontraceable member of $\mathcal S_c$
+of minimum order. Then $k\le4c-5$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{rangelem} and strict Hall give all the hypotheses used
+in Sections~2--4 and in the derivation of \eqref{rows}. In particular
+$s=k-m\ge1$, $c\le p<k$ and $1\le q\le p-1$.
+Suppose $k\ge4c-4$. Put $d_0=2m-k=k-2s$ and $\delta=p-q\ge1$.
+
+\paragraph{The distance bound.}
+By \eqref{plot}, $b\le s$. Substituting \eqref{counts} and $r=s+2-h$
+in \eqref{cap} gives
+\[
+ c(s-2h-t)\le2b-s-q-t-4+2h\le s-2h-t-1,
+\]
+where the last step uses $q\ge1$ and $h\le1$. Since $c\ge1$,
+we have $t\ge s+1-2h$. Consequently \eqref{counts} gives
+\[
+ q=2p+4-2h+t-m\ge2p-d_0+1,\qquad
+ d_0\ge p+\delta+1\ge c+2.
+\]
+Also $k\le2c+2s$ by $b\le s$. If $s\le c-2$, then $k\ge4c-4$
+forces $s=c-2$, $k=4c-4$ and $b=s$. Now $c\ge3$ and \eqref{plot}
+gives $ck\ge2D(c-1)$, impossible since $D=k+cs>2c$.
+Thus $s\ge c-1$, so $L=0$. Dividing \eqref{plot} by $c>0$
+and substituting $2m=k+d_0$ yields
+\[
+ d_0(k-c)\le k(c-1),\qquad 3k\le c(c+2),
+\]
+the second inequality following from $d_0\ge c+2$ and $k>c$.
+For $c=1$ this contradicts $k\ge2c+1$. For $2\le c\le8$,
+$c(c+2)\le12c-16$ by $(c-2)(8-c)\ge0$, whereas $3k\ge12c-12$.
+Hence $c\ge9$.
+
+\paragraph{The row bound.}
+Since $k\ge4c-4$, we have
+$4c(k-c)-3k(c-1)=c(k-4c+4)+3k-4c>0$.
+Thus $3d_0\le4c$, and $p\le d_0-2$ gives $2p\le k$.
+It follows that $k\le2e$, and $2(m-p)=e+d_0-p\ge e$.
+Multiplying \eqref{rows} by $p$ and subtracting $cp^2$ gives
+\[
+ pce/2\le pc(m-p)\le pk+2ce\delta\le2pe+2ce\delta.
+\]
+Dividing by $e/2>0$ yields $p(c-4)\le4c\delta$.
+If $k\ge5c$, then $k/(k-c)\le5/4$, so $4d_0\le5(c-1)$.
+This gives $4\delta\le4(d_0-p-1)\le c-9$, contradicting
+$c(c-4)\le p(c-4)\le4c\delta$. Hence $k<5c$.
+
+\paragraph{The cross distances.}
+We have $s-b=2c-d_0\ge2c/3$ and $q\ge2c-d_0+1$.
+If $t<s$, the lower bound on $t$ forces $h=1$ and $t=s-1$.
+The first cap inequality above then gives
+$-c\le-2(s-b)-q-1<-c$. Thus $t\ge s$.
+In \eqref{cross} the terms containing $t-s+2-2h$, $j$ and $a$
+are nonnegative since $h\le1$, $2q\le2p\le k$, $j\ge0$ and $a\ge1$.
+As $\min(c,s+1)=c$, it follows that
+\[
+ 4Dc\le(b-q)w^2.
+\]
+But $0\le w=k-2p\le3c$ and
+\[
+ 2(b-q)=k+d_0-4c-2q\le k+3d_0-8c-2<c
+\]
+by $k<5c$ and $3d_0\le4c$. Hence $(b-q)w^2\le9c^3/2$.
+On the other hand $s=(k-d_0)/2\ge4c/3-2$ gives
+\[
+ 4Dc=4ck+4c^2s\ge4c(k-2c)+16c^3/3>9c^3/2,
+\]
+a contradiction.
+\end{proof}
+
+For $c=1,2$, Lemmas~\ref{rangelem} and~\ref{upper} would give
+$2c+1\le k\le4c-5$, an empty interval. Thus every member of
+$\mathcal S_1$ or $\mathcal S_2$ is traceable.
+
+\clearpage
 \begin{thebibliography}{9}
-\bibitem{WOW} E.~DeLaVi\~na, \emph{Written on the Wall II (Conjectures of Graffiti.pc)}, online list of conjectures; Conjecture 199.
-\bibitem{Posa} L.~P\'osa, Hamiltonian circuits in random graphs, \emph{Discrete Math.} \textbf{14} (1976), 359--364.
-\bibitem{Schrijver} A.~Schrijver, \emph{Theory of Linear and Integer Programming}, Wiley, 1986.
-\bibitem{T} D.~Torcivia, \emph{Conjecture 199}, preprint and repository, \texttt{github.com/davidtorcivia/conjecture-199} (file \texttt{paper/sec\_split.tex}): Lemma sp-translate, Lemma sp-closed, Proposition sp-range, the constrained Plotkin region, and Open Problem~2.
-\end{thebibliography}
+\raggedright
+\bibitem{WOW} E. DeLaVi\~na, \emph{Written on the Wall II},
+Conjectures of Graffiti.pc, University of Houston--Downtown, Conjecture 199.
 
+\bibitem{T} D. Torcivia, \emph{Induced trees, connectivity and Hamiltonian paths:
+progress on Graffiti Conjecture 199}, preprint, repository
+\texttt{github.com/davidtorcivia/conjecture-199}, files
+\texttt{paper/sec\_split.tex} and \texttt{paper/app\_split.tex}.
+\bibitem{Y} P.-C. Ye, \emph{Conjecture 199 of Written on the Wall II for
+split graphs of connectivity 12, 13 and 14}, unpublished manuscript.
+\end{thebibliography}
 \end{document}
