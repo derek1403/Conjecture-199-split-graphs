@@ -6,25 +6,25 @@ Closure 建立保持不可追蹤性的閉包。Hall、Lower、Upper 分別給出
 
 以下依原始碼順序保留共同變數、定義與所有定理的前提和結論，省略證明項。共同命名空間為 Split199。
 
-## [Closure.lean](Lean/Closure.lean)
+## [Closure.lean](Closure.lean)
 
 ~~~lean
 variable {G H : SplitGraph} {a b r t : Vertex} {l p q : List Vertex} {u i : ℕ}
 ~~~
 
-### [link_symm](Lean/Closure.lean#L7)
+### [link_symm](Closure.lean#L7)
 
 ~~~lean
 theorem link_symm (h : Link G a b) : Link G b a
 ~~~
 
-### [chain_rev](Lean/Closure.lean#L10)
+### [chain_rev](Closure.lean#L10)
 
 ~~~lean
 theorem chain_rev (h : l.IsChain (Link G)) : l.reverse.IsChain (Link G)
 ~~~
 
-### [chain_cat](Lean/Closure.lean#L13)
+### [chain_cat](Closure.lean#L13)
 
 ~~~lean
 theorem chain_cat (h : p.IsChain (Link G)) (g : q.IsChain (Link G))
@@ -32,7 +32,7 @@ theorem chain_cat (h : p.IsChain (Link G)) (g : q.IsChain (Link G))
     (p++q).IsChain (Link G)
 ~~~
 
-### [cycle_delete](Lean/Closure.lean#L19)
+### [cycle_delete](Closure.lean#L19)
 
 ~~~lean
 theorem cycle_delete (cover : l.Perm (z :: ground G)) (ch : l.IsChain (Link G))
@@ -46,7 +46,7 @@ noncomputable def touch (G : SplitGraph) (a b : Vertex) : ℤ := by
   exact if Link G a b then 1 else 0
 ~~~
 
-### [touch_bound](Lean/Closure.lean#L39)
+### [touch_bound](Closure.lean#L39)
 
 ~~~lean
 theorem touch_bound (G : SplitGraph) (a b : Vertex) : touch G a b ≤ 1
@@ -58,7 +58,7 @@ def Barrier (G : SplitGraph) (a b : Vertex) (l : List Vertex) :=
     Link G b r → Link G a t → False
 ~~~
 
-### [barrier_count](Lean/Closure.lean#L46)
+### [barrier_count](Closure.lean#L46)
 
 ~~~lean
 theorem barrier_count (bar : Barrier G a b l) (head : l.head? = some r)
@@ -67,7 +67,7 @@ theorem barrier_count (bar : Barrier G a b l) (head : l.head? = some r)
       (l.length:ℤ)-1 + touch G a r + touch G b t
 ~~~
 
-### [barrier_of_nt](Lean/Closure.lean#L73)
+### [barrier_of_nt](Closure.lean#L73)
 
 ~~~lean
 theorem barrier_of_nt (nt : ¬Traceable G) (cover : l.Perm (z::ground G))
@@ -75,7 +75,7 @@ theorem barrier_of_nt (nt : ¬Traceable G) (cover : l.Perm (z::ground G))
     Barrier G a b l
 ~~~
 
-### [bad_edge](Lean/Closure.lean#L88)
+### [bad_edge](Closure.lean#L88)
 
 ~~~lean
 theorem bad_edge (h : IsChain (Link H) l) (g : ¬ IsChain (Link G) l) :
@@ -87,21 +87,21 @@ def plus (G : SplitGraph) (i u : ℕ) : SplitGraph :=
   ⟨G.K,G.I, fun j v => decide (j=i ∧ v=u) || G.edge j v⟩
 ~~~
 
-### [plus_edge](Lean/Closure.lean#L104)
+### [plus_edge](Closure.lean#L104)
 
 ~~~lean
 theorem plus_edge (e : Link (plus G i u) a b) (n : ¬ Link G a b) :
     (a=pt i ∧ b=cl (some u)) ∨ (a=cl (some u) ∧ b=pt i)
 ~~~
 
-### [plus_avoid](Lean/Closure.lean#L128)
+### [plus_avoid](Closure.lean#L128)
 
 ~~~lean
 theorem plus_avoid (h : l.IsChain (Link (plus G i u))) (miss : a ∉ l)
     (which : a = pt i ∨ a = cl (some u)) : l.IsChain (Link G)
 ~~~
 
-### [arc_plus](Lean/Closure.lean#L134)
+### [arc_plus](Closure.lean#L134)
 
 ~~~lean
 theorem arc_plus (path : l.Perm (ground G)) (h : l.IsChain (Link (plus G i u)))
@@ -110,7 +110,7 @@ theorem arc_plus (path : l.Perm (ground G)) (h : l.IsChain (Link (plus G i u)))
       w.head?=some a ∧ w.getLast?=some b
 ~~~
 
-### [touch_score](Lean/Closure.lean#L161)
+### [touch_score](Closure.lean#L161)
 
 ~~~lean
 theorem touch_score (G : SplitGraph) (i u : ℕ) :
@@ -118,7 +118,7 @@ theorem touch_score (G : SplitGraph) (i u : ℕ) :
     score (touch G (cl (some u))) (z::ground G) = 1 + num G.K + row G G.I u
 ~~~
 
-### [closed_edge](Lean/Closure.lean#L178)
+### [closed_edge](Closure.lean#L178)
 
 ~~~lean
 theorem closed_edge (nt : ¬ Traceable G) (_miss : G.edge i u ≠ true)
@@ -141,40 +141,40 @@ def holes (G : SplitGraph) : Finset (ℕ × ℕ) :=
   (G.I ×ˢ G.K).filter (fun p => G.edge p.1 p.2 ≠ true)
 ~~~
 
-### [close_exists](Lean/Closure.lean#L206)
+### [close_exists](Closure.lean#L206)
 
 ~~~lean
 theorem close_exists (nt : ¬Traceable G) :
     ∃ H, ExtendsG G H ∧ ¬ Traceable H ∧ ClosedG H
 ~~~
 
-### [complete_trace](Lean/Closure.lean#L229)
+### [complete_trace](Closure.lean#L229)
 
 ~~~lean
 theorem complete_trace (m : num G.I ≤ num G.K+1)
     (a : ∀ i ∈ G.I, ∀ u ∈ G.K, G.edge i u = true) : Traceable G
 ~~~
 
-## [Hall.lean](Lean/Hall.lean)
+## [Hall.lean](Hall.lean)
 
 ~~~lean
 variable {G H : SplitGraph} {c : ℤ} {A S : Finset ℕ} {i u v : ℕ}
 ~~~
 
-### [size_mono](Lean/Hall.lean#L7)
+### [size_mono](Hall.lean#L7)
 
 ~~~lean
 theorem size_mono (h : S ⊆ A) : num S ≤ num A
 ~~~
 
-### [density](Lean/Hall.lean#L10)
+### [density](Hall.lean#L10)
 
 ~~~lean
 theorem density (s : ClassS G c) :
     c*num G.I ≤ num G.K*(c+1) ∧ 2*num G.I ≤ 2*c+num G.K+1
 ~~~
 
-### [missing](Lean/Hall.lean#L25)
+### [missing](Hall.lean#L25)
 
 ~~~lean
 theorem missing (s : ClassS G c) (nt : ¬ Traceable G) :
@@ -184,28 +184,28 @@ theorem missing (s : ClassS G c) (nt : ¬ Traceable G) :
       (∃ i ∈ G.I, ∃ u ∈ G.K, H.edge i u ≠ true)
 ~~~
 
-### [dmono](Lean/Hall.lean#L44)
+### [dmono](Hall.lean#L44)
 
 ~~~lean
 theorem dmono (e : ∀ i u, G.edge i u = true → H.edge i u = true) (A : Finset ℕ) (i : ℕ) :
     deg G A i ≤ deg H A i
 ~~~
 
-### [rmono](Lean/Hall.lean#L49)
+### [rmono](Hall.lean#L49)
 
 ~~~lean
 theorem rmono (e : ∀ i u, G.edge i u = true → H.edge i u = true) (A : Finset ℕ) (u : ℕ) :
     row G A u ≤ row H A u
 ~~~
 
-### [sharp](Lean/Hall.lean#L54)
+### [sharp](Hall.lean#L54)
 
 ~~~lean
 theorem sharp {f : ℕ → ℤ} (h : ∀ i ∈ S, f i ≤ c) (b : num S*c ≤ ∑ i ∈ S, f i)
     (hi : i ∈ S) : f i = c
 ~~~
 
-### [away](Lean/Hall.lean#L60)
+### [away](Hall.lean#L60)
 
 ~~~lean
 theorem away (s : ClassS G c) (ss : S ⊆ G.I) (hu : u ∈ G.K) (hv : v ∈ G.K)
@@ -213,7 +213,7 @@ theorem away (s : ClassS G c) (ss : S ⊆ G.I) (hu : u ∈ G.K) (hv : v ∈ G.K)
     row G S u ≤ c ∧ (row G S u = c → ∀ j ∈ G.I \ S, G.edge j u = G.edge j v)
 ~~~
 
-### [small_square](Lean/Hall.lean#L79)
+### [small_square](Hall.lean#L79)
 
 ~~~lean
 theorem small_square (s : ClassS G c) (ss : S ⊆ G.I) (ak : A ⊆ G.K)
@@ -221,33 +221,33 @@ theorem small_square (s : ClassS G c) (ss : S ⊆ G.I) (ak : A ⊆ G.K)
     num A < 2*c
 ~~~
 
-### [strict_hall](Lean/Hall.lean#L103)
+### [strict_hall](Hall.lean#L103)
 
 ~~~lean
 theorem strict_hall (s : ClassS G c) (nt : ¬ Traceable G) : StrictHall G
 ~~~
 
-## [Lower.lean](Lean/Lower.lean)
+## [Lower.lean](Lower.lean)
 
 ~~~lean
 variable {G : SplitGraph} {c : ℤ}
 ~~~
 
-### [lower_range](Lean/Lower.lean#L7)
+### [lower_range](Lower.lean#L7)
 
 ~~~lean
 theorem lower_range (s : ClassS G c) (nt : ¬Traceable G) :
     2*c+1 ≤ num G.K ∧ c+2 ≤ num G.I
 ~~~
 
-### [lower_bounds](Lean/Lower.lean#L88)
+### [lower_bounds](Lower.lean#L88)
 
 ~~~lean
 theorem lower_bounds (s : ClassS G c) (nt : ¬Traceable G) :
     2*c+1 ≤ num G.K ∧ c+2 ≤ num G.I ∧ num G.I ≤ num G.K-1
 ~~~
 
-## [Upper.lean](Lean/Upper.lean)
+## [Upper.lean](Upper.lean)
 
 ~~~lean
 structure Before (c k m h p q t : ℤ) : Prop where
@@ -266,7 +266,7 @@ structure Before (c k m h p q t : ℤ) : Prop where
   rows : p*c*m ≤ p*((c+1)*p+(k-p))+2*c*(k-p)*(p-q)
 ~~~
 
-### [upper_range](Lean/Upper.lean#L22)
+### [upper_range](Upper.lean#L22)
 
 ~~~lean
 theorem upper_range {c k m h p q t : ℤ} (hc : 1 ≤ c)
@@ -277,7 +277,7 @@ theorem upper_range {c k m h p q t : ℤ} (hc : 1 ≤ c)
 variable {G : SplitGraph} {c : ℤ} {x : ℕ} {F P : List Block}
 ~~~
 
-### [before_forest](Lean/Upper.lean#L105)
+### [before_forest](Upper.lean#L105)
 
 ~~~lean
 theorem before_forest (mi : Minimal c G) (old : Legal G x (F++P))
@@ -288,21 +288,21 @@ theorem before_forest (mi : Minimal c G) (old : Legal G x (F++P))
         (num (layer G F 0)) (num (layer G F 2)))
 ~~~
 
-### [sp_range](Lean/Upper.lean#L188)
+### [sp_range](Upper.lean#L188)
 
 ~~~lean
 theorem sp_range (mi : Minimal c G) : SpRange G c
 ~~~
 
-## [Final.lean](Lean/Final.lean)
+## [Final.lean](Final.lean)
 
-### [low_class](Lean/Final.lean#L4)
+### [low_class](Final.lean#L4)
 
 ~~~lean
 theorem low_class (c : ℤ) (hc : c ≤ 2) (G : SplitGraph) (s : ClassS G c) : Traceable G
 ~~~
 
-### [low_connectivity](Lean/Final.lean#L20)
+### [low_connectivity](Final.lean#L20)
 
 ~~~lean
 theorem low_connectivity (G : SplitGraph) (c : ℤ) (hc : 1 ≤ c) (low : c ≤ 2)
@@ -310,7 +310,7 @@ theorem low_connectivity (G : SplitGraph) (c : ℤ) (hc : 1 ≤ c) (low : c ≤ 
     (tr : TreeBound G c) : Traceable G
 ~~~
 
-### [wow199_split](Lean/Final.lean#L25)
+### [wow199_split](Final.lean#L25)
 
 ~~~lean
 theorem wow199_split

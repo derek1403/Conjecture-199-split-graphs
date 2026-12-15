@@ -6,7 +6,7 @@ Initial 從刪點路徑構造森林並作兩次極值選擇。Main 證明 c ≥ 
 
 以下依原始碼順序保留共同變數、定義與所有定理的前提和結論，省略證明項。共同命名空間為 Split199。
 
-## [Initial.lean](Lean/Initial.lean)
+## [Initial.lean](Initial.lean)
 
 ~~~lean
 variable {G : SplitGraph} {x : ℕ} {c : ℤ}
@@ -16,47 +16,47 @@ variable {G : SplitGraph} {x : ℕ} {c : ℤ}
 def Drop (G : SplitGraph) (x : ℕ) : SplitGraph := ⟨G.K,G.I.erase x,G.edge⟩
 ~~~
 
-### [drop_class](Lean/Initial.lean#L9)
+### [drop_class](Initial.lean#L9)
 
 ~~~lean
 theorem drop_class (s : ClassS G c) (x : ℕ) : ClassS (Drop G x) c
 ~~~
 
-### [drop_perm](Lean/Initial.lean#L28)
+### [drop_perm](Initial.lean#L28)
 
 ~~~lean
 theorem drop_perm (xi : x ∈ G.I) : Perm (pt x :: ground (Drop G x)) (ground G)
 ~~~
 
-### [adjacent_pair](Lean/Initial.lean#L35)
+### [adjacent_pair](Initial.lean#L35)
 
 ~~~lean
 theorem adjacent_pair {l : List Vertex} (pos : 2 ≤ score bias l) :
     ∃ a b u v, l = a ++ cl u :: cl v :: b
 ~~~
 
-### [parse](Lean/Initial.lean#L49)
+### [parse](Initial.lean#L49)
 
 ~~~lean
 theorem parse {l : List Vertex} (ch : IsChain (Link G) l) (ends : CliqueEnded l) :
     ∃ B F, (∀ D ∈ B::F, Alt G D) ∧ flat (B::F) = l ∧ l.head? = some (cl B.a)
 ~~~
 
-### [initial_forest](Lean/Initial.lean#L87)
+### [initial_forest](Initial.lean#L87)
 
 ~~~lean
 theorem initial_forest (mi : Minimal c G) (xi : x ∈ G.I) (km : G.I.card < G.K.card) :
     ∃ F, Legal G x F
 ~~~
 
-### [extremal](Lean/Initial.lean#L123)
+### [extremal](Initial.lean#L123)
 
 ~~~lean
 theorem extremal (mi : Minimal c G) (xi : x ∈ G.I) (km : G.I.card < G.K.card) :
     ∃ F P, Legal G x (F++P) ∧ Protected G x P ∧ Optimal G F
 ~~~
 
-## [Main.lean](Lean/Main.lean)
+## [Main.lean](Main.lean)
 
 ~~~lean
 variable {G : SplitGraph} {c : ℤ} {x : ℕ} {F P : List Block}
@@ -71,7 +71,7 @@ structure SpRange (G : SplitGraph) (c : ℤ) : Prop where
   dmax : ∀ y ∈ G.I, num (G.N y) ≤ num G.I-1
 ~~~
 
-### [data_of_forest](Lean/Main.lean#L17)
+### [data_of_forest](Main.lean#L17)
 
 ~~~lean
 theorem data_of_forest (_hc : 3 ≤ c) (mi : Minimal c G) (hall : StrictHall G)
@@ -80,14 +80,14 @@ theorem data_of_forest (_hc : 3 ≤ c) (mi : Minimal c G) (hall : StrictHall G)
       (num (layer G F 0)) (num (layer G F 2))
 ~~~
 
-### [minimal_impossible](Lean/Main.lean#L113)
+### [minimal_impossible](Main.lean#L113)
 
 ~~~lean
 theorem minimal_impossible (hc : 3 ≤ c) (mi : Minimal c G)
     (hall : StrictHall G) (sp : SpRange G c) : False
 ~~~
 
-### [traceable_class](Lean/Main.lean#L125)
+### [traceable_class](Main.lean#L125)
 
 ~~~lean
 theorem traceable_class (c : ℤ) (hc : 3 ≤ c)
@@ -96,7 +96,7 @@ theorem traceable_class (c : ℤ) (hc : 3 ≤ c)
     (G : SplitGraph) (s : ClassS G c) : Traceable G
 ~~~
 
-## [Theorem.lean](Lean/Theorem.lean)
+## [Theorem.lean](Theorem.lean)
 
 ~~~lean
 def ConnectedOn (G : SplitGraph) (K I : Finset ℕ) : Prop :=
@@ -137,14 +137,14 @@ def TreeBound (G : SplitGraph) (c : ℤ) : Prop :=
 variable {G : SplitGraph} {c : ℤ}
 ~~~
 
-### [point_min_degree](Lean/Theorem.lean#L37)
+### [point_min_degree](Theorem.lean#L37)
 
 ~~~lean
 theorem point_min_degree (conn : Connectivity G c) {i : ℕ} (hi : i ∈ G.I) :
     c ≤ num (G.N i)
 ~~~
 
-### [leaf_family](Lean/Theorem.lean#L64)
+### [leaf_family](Theorem.lean#L64)
 
 ~~~lean
 theorem leaf_family {K I : Finset ℕ} (base : InducedTree G K ∅)
@@ -152,14 +152,14 @@ theorem leaf_family {K I : Finset ℕ} (base : InducedTree G K ∅)
     InducedTree G K I
 ~~~
 
-### [translate](Lean/Theorem.lean#L72)
+### [translate](Theorem.lean#L72)
 
 ~~~lean
 theorem translate (hc : 1 ≤ c) (k : G.K.Nonempty) (conn : Connectivity G c)
     (tr : TreeBound G c) : ClassS G c
 ~~~
 
-### [wow199_split_of_inputs](Lean/Theorem.lean#L124)
+### [wow199_split_of_inputs](Theorem.lean#L124)
 
 ~~~lean
 theorem wow199_split_of_inputs

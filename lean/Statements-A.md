@@ -6,7 +6,7 @@
 
 以下依原始碼順序保留共同變數、定義與所有定理的前提和結論，省略證明項。共同命名空間為 Split199。
 
-## [A.lean](Lean/A.lean)
+## [A.lean](A.lean)
 
 ~~~lean
 structure Admissible (c k m h p q t : ℤ) : Prop where
@@ -30,7 +30,7 @@ structure Admissible (c k m h p q t : ℤ) : Prop where
   rows : p*c*m ≤ p*((c+1)*p+(k-p))+2*c*(k-p)*(p-q)
 ~~~
 
-### [half_aux](Lean/A.lean#L30)
+### [half_aux](A.lean#L30)
 
 ~~~lean
 private theorem half_aux {c k p q e s H : ℤ} (hc : 12 ≤ c) (hk : 2*c+1 ≤ k)
@@ -40,7 +40,7 @@ private theorem half_aux {c k p q e s H : ℤ} (hc : 12 ≤ c) (hk : 2*c+1 ≤ k
     2*q ≤ k
 ~~~
 
-### [low_aux](Lean/A.lean#L68)
+### [low_aux](A.lean#L68)
 
 ~~~lean
 private theorem low_aux {c s b h q t : ℤ} (hc : 12 ≤ c) (hb : b ≤ s)
@@ -48,7 +48,7 @@ private theorem low_aux {c s b h q t : ℤ} (hc : 12 ≤ c) (hb : b ≤ s)
     (cap : c*(s-2*h-t) ≤ 2*b-s-q-t-4+2*h) : s+1-2*h ≤ t
 ~~~
 
-### [estimate](Lean/A.lean#L75)
+### [estimate](A.lean#L75)
 
 ~~~lean
 private theorem estimate {c k s a b q j M : ℤ} (hc : 12 ≤ c)
@@ -60,7 +60,7 @@ private theorem estimate {c k s a b q j M : ℤ} (hc : 12 ≤ c)
     (s < c ∧ 4*s^2*(c-s)+4*c*s+4*k*(s+1) ≤ M) ∨ 2*c*k < M
 ~~~
 
-### [large_s](Lean/A.lean#L119)
+### [large_s](A.lean#L119)
 
 ~~~lean
 private theorem large_s {c k s M : ℤ} (hc : 12 ≤ c) (hs : 3 ≤ s)
@@ -69,7 +69,7 @@ private theorem large_s {c k s M : ℤ} (hc : 12 ≤ c) (hs : 3 ≤ s)
     (lo : 4*s^2*(c-s)+4*c*s+4*k*(s+1) ≤ M) : 2*c*k < M
 ~~~
 
-### [last](Lean/A.lean#L140)
+### [last](A.lean#L140)
 
 ~~~lean
 private theorem last {c k s a b q j : ℤ} (hc : 12 ≤ c) (ha : 1 ≤ a)
@@ -79,7 +79,7 @@ private theorem last {c k s a b q j : ℤ} (hc : 12 ≤ c) (ha : 1 ≤ a)
     (pos : 0 < 4*(k+c*s)*min c (s+1)+(q-b)*(a-2*j)^2) : False
 ~~~
 
-### [eliminate](Lean/A.lean#L174)
+### [eliminate](A.lean#L174)
 
 ~~~lean
 private theorem eliminate {c k s a b h p q t j : ℤ} (hc : 12 ≤ c)
@@ -96,21 +96,21 @@ private theorem eliminate {c k s a b h p q t j : ℤ} (hc : 12 ≤ c)
       4*c*j*(k-2*q)+2*c*a*q+(q-b)*(a-2*j)^2 ≤ 0) : False
 ~~~
 
-### [no_admissible_tuple](Lean/A.lean#L231)
+### [no_admissible_tuple](A.lean#L231)
 
 ~~~lean
 theorem no_admissible_tuple (c k m h p q t : ℤ) (hc : 12 ≤ c)
     (T : Admissible c k m h p q t) : False
 ~~~
 
-## [Finite.lean](Lean/Finite.lean)
+## [Finite.lean](Finite.lean)
 
 ~~~lean
 def sweep (lo hi : ℤ) (f : ℤ → Bool) : Bool :=
   (List.range (hi+1-lo).toNat).all fun i => f (lo + i)
 ~~~
 
-### [take_at](Lean/Finite.lean#L9)
+### [take_at](Finite.lean#L9)
 
 ~~~lean
 private theorem take_at {lo hi i : ℤ} {f : ℤ → Bool} (h : sweep lo hi f = true)
@@ -139,13 +139,13 @@ def checkC (c : ℤ) : Bool :=
   else true
 ~~~
 
-### [checked](Lean/Finite.lean#L35)
+### [checked](Finite.lean#L35)
 
 ~~~lean
 private theorem checked : sweep 3 11 checkC = true
 ~~~
 
-### [no_admissible_tuple_small](Lean/Finite.lean#L37)
+### [no_admissible_tuple_small](Finite.lean#L37)
 
 ~~~lean
 theorem no_admissible_tuple_small (c k m h p q t : ℤ) (hc : 3 ≤ c) (hc' : c ≤ 11)

@@ -6,7 +6,7 @@
 
 以下依原始碼順序保留共同變數、定義與所有定理的前提和結論，省略證明項。共同命名空間為 Split199。
 
-## [B.lean](Lean/B.lean)
+## [B.lean](B.lean)
 
 ~~~lean
 structure SplitGraph where
@@ -105,20 +105,20 @@ inductive Alt (G : SplitGraph) : Block → Prop
 variable {G : SplitGraph} {x y : ℕ} {L R D : Block} {F H : List Block}
 ~~~
 
-### [Alt.flip](Lean/B.lean#L66)
+### [Alt.flip](B.lean#L66)
 
 ~~~lean
 theorem Alt.flip (b : Alt G L) : Alt G (flipB L)
 ~~~
 
-### [Alt.ends](Lean/B.lean#L75)
+### [Alt.ends](B.lean#L75)
 
 ~~~lean
 theorem Alt.ends (b : Alt G L) :
     L.vs.head? = some (cl L.a) ∧ L.vs.getLast? = some (cl L.b)
 ~~~
 
-### [Alt.chain](Lean/B.lean#L87)
+### [Alt.chain](B.lean#L87)
 
 ~~~lean
 theorem Alt.chain (b : Alt G L) : IsChain (Link G) L.vs
@@ -143,14 +143,14 @@ inductive Step (G : SplitGraph) : List Block → List Block → Prop
       Step G (cat L y R :: F) (cat (flipB L) y R :: F)
 ~~~
 
-### [Alt.cut](Lean/B.lean#L109)
+### [Alt.cut](B.lean#L109)
 
 ~~~lean
 theorem Alt.cut (l : Alt G (cat L y R)) (hL : Alt G L) (hR : Alt G R) :
     Sees G y L.b ∧ Sees G y R.a
 ~~~
 
-### [Step.preserves](Lean/B.lean#L120)
+### [Step.preserves](B.lean#L120)
 
 ~~~lean
 theorem Step.preserves (s : Step G F H) (old : Legal G x F) : Legal G x H
@@ -162,13 +162,13 @@ inductive Orbit (G : SplitGraph) (F : List Block) : List Block → Prop
   | move {U V} : Orbit G F U → Step G U V → Orbit G F V
 ~~~
 
-### [Orbit.preserves](Lean/B.lean#L149)
+### [Orbit.preserves](B.lean#L149)
 
 ~~~lean
 theorem Orbit.preserves (s : Orbit G F H) (old : Legal G x F) : Legal G x H
 ~~~
 
-### [stitch](Lean/B.lean#L154)
+### [stitch](B.lean#L154)
 
 ~~~lean
 private theorem stitch (l : Alt G L) (r : Alt G R) (good : ∀ B ∈ F, Alt G B) :
@@ -177,7 +177,7 @@ private theorem stitch (l : Alt G L) (r : Alt G R) (good : ∀ B ∈ F, Alt G B)
     (L.vs ++ (flat F ++ R.vs)).getLast? = some (cl R.b)
 ~~~
 
-### [two_blocks](Lean/B.lean#L174)
+### [two_blocks](B.lean#L174)
 
 ~~~lean
 theorem two_blocks (old : Legal G x (L :: R :: F))
@@ -188,13 +188,13 @@ theorem two_blocks (old : Legal G x (L :: R :: F))
 variable {P T : List Block} {u : CVertex}
 ~~~
 
-### [Step.attach](Lean/B.lean#L209)
+### [Step.attach](B.lean#L209)
 
 ~~~lean
 theorem Step.attach (s : Step G F H) (P : List Block) : Step G (F ++ P) (H ++ P)
 ~~~
 
-### [Orbit.attach](Lean/B.lean#L216)
+### [Orbit.attach](B.lean#L216)
 
 ~~~lean
 theorem Orbit.attach (s : Orbit G F H) (P : List Block) : Orbit G (F ++ P) (H ++ P)
@@ -212,7 +212,7 @@ def Protected (G : SplitGraph) (x : ℕ) (P : List Block) : Prop :=
     ∀ E T, Legal G x (E :: T) → Sees G x E.b → D.vs.length ≤ E.vs.length)
 ~~~
 
-### [outside_disjoint](Lean/B.lean#L229)
+### [outside_disjoint](B.lean#L229)
 
 ~~~lean
 theorem outside_disjoint (nt : ¬ Traceable G) (old : Legal G x (F ++ P))
@@ -223,7 +223,7 @@ theorem outside_disjoint (nt : ¬ Traceable G) (old : Legal G x (F ++ P))
 def EndOf (D : Block) (v : CVertex) := D.a = v ∨ D.b = v
 ~~~
 
-### [cap_property](Lean/B.lean#L242)
+### [cap_property](B.lean#L242)
 
 ~~~lean
 theorem cap_property (o : Orbit G F (cat L y R :: T))
@@ -232,26 +232,26 @@ theorem cap_property (o : Orbit G F (cat L y R :: T))
     u = R.b
 ~~~
 
-## [Counts.lean](Lean/Counts.lean)
+## [Counts.lean](Counts.lean)
 
 ~~~lean
 variable {G : SplitGraph} {x y : ℕ} {L R D : Block} {F H P T : List Block} {u : CVertex}
 ~~~
 
-### [Alt.split](Lean/Counts.lean#L10)
+### [Alt.split](Counts.lean#L10)
 
 ~~~lean
 theorem Alt.split (h : Alt G D) (mem : pt y ∈ D.vs) :
     ∃ L R, D = cat L y R ∧ Alt G L ∧ Alt G R
 ~~~
 
-### [Legal.nd](Lean/Counts.lean#L24)
+### [Legal.nd](Counts.lean#L24)
 
 ~~~lean
 theorem Legal.nd (h : Legal G x F) : (flat F).Nodup
 ~~~
 
-### [Orbit.front](Lean/Counts.lean#L38)
+### [Orbit.front](Counts.lean#L38)
 
 ~~~lean
 theorem Orbit.front (o : Orbit G F H) (d : D ∈ H) :
@@ -263,7 +263,7 @@ def OutFree (G : SplitGraph) (F : List Block) (y : ℕ) :=
   ∀ v, Outside G F v → ¬ Sees G y v
 ~~~
 
-### [protected_points](Lean/Counts.lean#L46)
+### [protected_points](Counts.lean#L46)
 
 ~~~lean
 theorem protected_points (old : Legal G x (F ++ P)) (pr : Protected G x P)
@@ -289,7 +289,7 @@ def cost (f : Vertex → Vertex → ℤ) : List Vertex → ℤ
   | a::b::l => f a b + cost f (b::l)
 ~~~
 
-### [cost_add](Lean/Counts.lean#L88)
+### [cost_add](Counts.lean#L88)
 
 ~~~lean
 theorem cost_add {f : Vertex → Vertex → ℤ} {l r : List Vertex} {u v}
@@ -305,7 +305,7 @@ def weight (y : ℕ) (w : CVertex → ℤ) (B : Block) := cost (pair y w) B.vs
 def mass (y : ℕ) (w : CVertex → ℤ) (F : List Block) := (F.map (weight y w)).sum
 ~~~
 
-### [weight_cat](Lean/Counts.lean#L113)
+### [weight_cat](Counts.lean#L113)
 
 ~~~lean
 theorem weight_cat {i : ℕ} {w : CVertex → ℤ} (l : Alt G L) (r : Alt G R) :
@@ -313,42 +313,42 @@ theorem weight_cat {i : ℕ} {w : CVertex → ℤ} (l : Alt G L) (r : Alt G R) :
       (if i = y then w L.b + w R.a else 0)
 ~~~
 
-### [weight_flip](Lean/Counts.lean#L124)
+### [weight_flip](Counts.lean#L124)
 
 ~~~lean
 theorem weight_flip {w : CVertex → ℤ} (l : Alt G L) :
     weight y w (flipB L) = weight y w L
 ~~~
 
-### [mark_of_end](Lean/Counts.lean#L133)
+### [mark_of_end](Counts.lean#L133)
 
 ~~~lean
 theorem mark_of_end (o : Orbit G F (D::T)) :
     mark G F D.a = 1 ∧ mark G F D.b = 1
 ~~~
 
-### [Orbit.mass_eq](Lean/Counts.lean#L138)
+### [Orbit.mass_eq](Counts.lean#L138)
 
 ~~~lean
 theorem Orbit.mass_eq (o : Orbit G F H) (old : Legal G x (F ++ P)) (y : ℕ) :
     mass y (mark G F) H = mass y (mark G F) F
 ~~~
 
-### [weight_absent](Lean/Counts.lean#L163)
+### [weight_absent](Counts.lean#L163)
 
 ~~~lean
 theorem weight_absent {w : CVertex → ℤ} (g : Alt G L) (abs : pt y ∉ L.vs) :
     weight y w L = 0
 ~~~
 
-### [mass_absent](Lean/Counts.lean#L173)
+### [mass_absent](Counts.lean#L173)
 
 ~~~lean
 theorem mass_absent {w : CVertex → ℤ} (g : ∀ B ∈ F, Alt G B)
     (abs : pt y ∉ flat F) : mass y w F = 0
 ~~~
 
-### [mass_cut](Lean/Counts.lean#L183)
+### [mass_cut](Counts.lean#L183)
 
 ~~~lean
 theorem mass_cut {w : CVertex → ℤ} (l : Alt G L) (r : Alt G R)
@@ -357,7 +357,7 @@ theorem mass_cut {w : CVertex → ℤ} (l : Alt G L) (r : Alt G R)
     mass y w (cat L y R :: T) = w L.b+w R.a
 ~~~
 
-### [Orbit.slot](Lean/Counts.lean#L196)
+### [Orbit.slot](Counts.lean#L196)
 
 ~~~lean
 theorem Orbit.slot (o : Orbit G F (cat L y R::T)) (old : Legal G x (F++P))
@@ -365,7 +365,7 @@ theorem Orbit.slot (o : Orbit G F (cat L y R::T)) (old : Legal G x (F++P))
     mass y (mark G F) F = mark G F L.b + mark G F R.a
 ~~~
 
-### [mass_zero_iff](Lean/Counts.lean#L208)
+### [mass_zero_iff](Counts.lean#L208)
 
 ~~~lean
 theorem mass_zero_iff (old : Legal G x (F++P)) (my : pt y ∈ flat F) :
@@ -382,7 +382,7 @@ def charge (w : CVertex → ℤ) (d : ℕ → ℤ) : Vertex → ℤ
 def score (f : Vertex → ℤ) (l : List Vertex) := (l.map f).sum
 ~~~
 
-### [block_charge](Lean/Counts.lean#L260)
+### [block_charge](Counts.lean#L260)
 
 ~~~lean
 theorem block_charge {w : CVertex → ℤ} {d : ℕ → ℤ}
@@ -391,7 +391,7 @@ theorem block_charge {w : CVertex → ℤ} {d : ℕ → ℤ}
     score (charge w d) L.vs = w L.a+w L.b
 ~~~
 
-### [forest_charge](Lean/Counts.lean#L291)
+### [forest_charge](Counts.lean#L291)
 
 ~~~lean
 theorem forest_charge (w : CVertex → ℤ) (g : ∀ B ∈ F, Alt G B)
@@ -399,14 +399,14 @@ theorem forest_charge (w : CVertex → ℤ) (g : ∀ B ∈ F, Alt G B)
     score (charge w d) (flat F) = (F.map (fun B => w B.a+w B.b)).sum
 ~~~
 
-### [slot_cases](Lean/Counts.lean#L316)
+### [slot_cases](Counts.lean#L316)
 
 ~~~lean
 theorem slot_cases (old : Legal G x (F ++ P)) (m : pt y ∈ flat F) :
     mass y (mark G F) F = 0 ∨ mass y (mark G F) F = 1 ∨ mass y (mark G F) F = 2
 ~~~
 
-### [mark_supported](Lean/Counts.lean#L325)
+### [mark_supported](Counts.lean#L325)
 
 ~~~lean
 theorem mark_supported (old : Legal G x (F ++ P)) (out : Outside G F u) :
@@ -423,21 +423,21 @@ noncomputable def sizeA (G : SplitGraph) (F : List Block) : ℤ :=
   (G.K.toList.map (fun u => mark G F (some u))).sum
 ~~~
 
-### [sum_const](Lean/Counts.lean#L347)
+### [sum_const](Counts.lean#L347)
 
 ~~~lean
 private theorem sum_const {α : Type} (l : List α) (f : α → ℤ) (v : ℤ)
     (h : ∀ a ∈ l, f a = v) : (l.map f).sum = l.length * v
 ~~~
 
-### [sum_scale](Lean/Counts.lean#L356)
+### [sum_scale](Counts.lean#L356)
 
 ~~~lean
 private theorem sum_scale {α : Type} (l : List α) (f : α → ℤ) (v : ℤ) :
     (l.map (fun i => v*f i)).sum = v*(l.map f).sum
 ~~~
 
-### [balance](Lean/Counts.lean#L362)
+### [balance](Counts.lean#L362)
 
 ~~~lean
 theorem balance (old : Legal G x F) (w : CVertex → ℤ) (d : ℕ → ℤ)
@@ -447,14 +447,14 @@ theorem balance (old : Legal G x F) (w : CVertex → ℤ) (d : ℕ → ℤ)
       (G.I.toList.map d).sum)
 ~~~
 
-### [number_blocks](Lean/Counts.lean#L377)
+### [number_blocks](Counts.lean#L377)
 
 ~~~lean
 theorem number_blocks (old : Legal G x F) :
     (F.length : ℤ) = (G.K.card : ℤ)-G.I.card+2
 ~~~
 
-### [outside_degree](Lean/Counts.lean#L394)
+### [outside_degree](Counts.lean#L394)
 
 ~~~lean
 theorem outside_degree (old : Legal G x (F ++ P)) (pr : Protected G x P) (nt : ¬ Traceable G) :
@@ -462,7 +462,7 @@ theorem outside_degree (old : Legal G x (F ++ P)) (pr : Protected G x P) (nt : �
     2*sizeA G F - 2*F.length
 ~~~
 
-### [outside_zero_iff](Lean/Counts.lean#L464)
+### [outside_zero_iff](Counts.lean#L464)
 
 ~~~lean
 theorem outside_zero_iff (old : Legal G x (F++P)) (pr : Protected G x P)
@@ -470,7 +470,7 @@ theorem outside_zero_iff (old : Legal G x (F++P)) (pr : Protected G x P)
     mass y (mark G F) F = 0 ↔ OutFree G F y
 ~~~
 
-### [counts](Lean/Counts.lean#L481)
+### [counts](Counts.lean#L481)
 
 ~~~lean
 theorem counts (old : Legal G x (F++P)) (pr : Protected G x P)
