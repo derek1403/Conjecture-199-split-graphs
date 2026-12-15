@@ -20,10 +20,6 @@ cd lean && lake update && lake exe cache get && lake env python3 check.py
 
 Tested with Lean 4.33.1 and Mathlib commit 0df444a360eaa60ab8c11dca51a86af692955474.
 
-## Earlier version: κ = 12, 13, 14
-
-The first version of this repository gave a computer-assisted proof for κ ∈ {12, 13, 14} only. Its 20-page paper, LP scripts with exact Farkas certificates and reproduction steps are preserved in tag [`v1-kappa-12-14`](https://github.com/derek1403/Conjecture-199-split-graphs/tree/v1-kappa-12-14) (old paper: [`paper/w199split.pdf` at that tag](https://github.com/derek1403/Conjecture-199-split-graphs/blob/v1-kappa-12-14/paper/w199split.pdf)).
-
 ## Status
 
 Not yet peer reviewed. Comments and independent checks are welcome.
