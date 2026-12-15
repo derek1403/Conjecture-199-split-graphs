@@ -1,0 +1,713 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\D}{\mathbin{\triangle}}
+\title{Induced trees and Hamiltonian paths in split graphs\\
+\large A proof of Conjecture 199 for all split graphs}
+\author{Pin-Chen Ye\\National Taiwan University}
+\date{}
+\begin{document}
+\maketitle
+\newtheorem{fact}[theorem]{Computational Fact}
+\begin{abstract}
+We prove the split graph case of Conjecture 199 of \emph{Written on the Wall II}.
+We give self-contained proofs of the bounds on minimal counterexamples
+used from Torcivia's work and apply Ye's alternating forest method. Two extremal choices are made in order. We first protect a shortest
+block with an end adjacent to the omitted point, allowing the universal vertex
+as such an end. We then maximize the number of nontrivial blocks outside it.
+A deletion argument gives two distinct ends on every outside block.
+Counting incidences at these ends and estimating the sum of row distances
+across a partition gives a uniform contradiction for connectivity at least twelve.
+For connectivities three through eleven the same necessary inequalities
+are inconsistent by a short integer enumeration. The clique bound obtained
+from the forest inequalities also settles connectivities one and two.
+\end{abstract}
+
+\section{Introduction}
+All graphs are finite, simple and undirected. A split graph admits a partition
+into a clique and an independent set. We write $\kappa(G)$ for vertex
+connectivity, with $\kappa(K_n)=n-1$, and $\operatorname{tree}(G)$ for the
+maximum order of an induced tree. Conjecture 199 in \emph{Written on the
+Wall II} \cite{WOW} asks whether $\operatorname{tree}(G)\le\kappa(G)+2$
+forces every connected graph to be traceable, that is, to have a Hamiltonian
+path. Torcivia \cite{T} proved this for split graphs of connectivity at most
+eleven and posed the remaining split graph case as Open Problem 2.
+Here we settle that case. The general conjecture remains outside the scope
+of this paper.
+
+\begin{theorem}\label{main}
+Let $G$ be a connected split graph. If every induced tree in $G$ has at most
+$\kappa(G)+2$ vertices, then $G$ has a Hamiltonian path.
+\end{theorem}
+
+Our starting point is the rotation method of the preliminary manuscript
+\cite{Y}. The key issue is that singleton paths contribute two free ends
+at the same vertex. Lemma~\ref{full} removes this obstruction and allows us
+to count distinct rows. The resulting finite check uses only integer arithmetic.
+Section~5 gives the complete scan and the analytic argument.
+Appendix~A proves the reductions that the two arguments share.
+
+\subsection*{Notation and reduction}
+Write $K$ for the clique, $I$ for the independent set, $k=|K|$, $m=|I|$.
+Call the vertices in $I$ points. Write $R_v=N(v)\cap I$ for $v\in K$.
+Write $N(S)=\bigcup_{x\in S}N(x)$ for $S\subseteq I$.
+For a fixed integer $c\ge1$ and $k\ge1$, work in the class $\mathcal S_c$ defined by
+\[
+ d(x)\ge c\ (x\in I),\qquad |R_v|\le c+1,\qquad |R_u\D R_v|\le c\ (u,v\in K).
+\]
+The hypothesis implies membership for $c=\kappa(G)$ by minimum degree,
+the star at $v$, and the induced tree on $\{u,v\}\cup(R_u\D R_v)$ for $u\ne v$.
+The singleton graph is immediate. We prove that every member of
+$\mathcal S_c$ is traceable for each $c\ge1$. Suppose otherwise and
+fix a nontraceable member of minimum order for this $c$.
+In Appendix~\ref{appendix} we reprove the following parts of
+Torcivia's Proposition \texttt{sp-range} \cite{T}.
+\begin{equation}\label{range}
+ 2c+1\le k\le4c-5,\quad c+2\le m\le k-1,\quad d(x)\le m-1\quad(x\in I).
+\end{equation}
+Lemma~\ref{rangelem} gives all these bounds except $k\le4c-5$.
+We defer that upper bound to Lemma~\ref{upper}, which uses the forest
+inequalities derived below through \eqref{rows}.
+Also $|N(S)|\ge |S|+1$ whenever $\emptyset\ne S\subseteq I$ and $N(S)\ne K$.
+Deleting a point preserves the class by Lemma~\ref{closed} since $m\ge2$.
+By minimality $G-x$ is therefore traceable for each point $x$.
+
+\section{Two extremal choices}
+Fix $x\in I$. Add a universal vertex $z$, put $K'=K\cup\{z\}$, and write
+$N'(y)=N(y)\cup\{z\}$ for points. As in \cite{Y}, take any spanning linear
+forest $F$ between $K'$ and $I\setminus\{x\}$ in which each point has degree two.
+One exists by closing a Hamiltonian path of $G-x$ through $z$ and deleting
+all edges inside $K'$. Its components, called blocks, are paths ending in $K'$,
+including singleton blocks. Put $s=k-m\ge1$. There are $s+2$ blocks by subtraction
+of $2(m-1)$ edges from $k+1+(m-1)$ vertices. An end is a clique vertex of forest degree at most one.
+
+\paragraph{Two-block observation.}
+In any such forest, ends in $N'(x)$ lie in at most one block. Otherwise orient
+two distinct blocks so that the first starts and the last finishes at such ends.
+Join all blocks in this order with the others in between, using clique edges,
+and close through $x$. Deleting $z$ from the resulting cycle contradicts
+nontraceability.
+
+We use the following rotation. For an end $v$ and a point $y$ with $yv$ an edge of the augmented graph
+but absent from the forest, replace one forest edge $yu$ by $yv$. If $y,v$
+are in the same block, take $u$ toward $v$. In different blocks either choice
+is allowed. After deleting $yu$, vertices $y$ and $v$ are in distinct components, so the result is again an
+allowed forest and $u$ is an end. In the different-block case the piece at $u$
+is separate from the block now containing $v$.
+In particular $\{z\}$ is impossible as a block. If it occurred, by the two-block observation any $u\in N(x)$
+would have degree two, and rotating a forest neighbour of $u$ onto $z$ while
+dropping its edge to $u$ would give ends $u,z$ in distinct blocks, again violating that observation.
+
+If any allowed forest has a block with an end in $N'(x)$, choose a shortest
+such block $P$ over all forests and fix it, including its edges. Write $h=1$
+in this case. Otherwise put $h=0$ and protect no block. Call the unprotected
+blocks outside blocks. Their number is
+\[
+ r=s+2-h.
+\]
+Consider all allowed forests retaining $P$ as a block when $h=1$.
+Fix one such forest and consider its orbit under rotations entirely outside
+$P$ (all rotations if $h=0$). Let $A$ be the union of the outside ends
+of the orbit members. By the two-block observation
+or the definition when $h=0$, $A\cap N'(x)=\emptyset$. In particular $z\notin A$.
+Put $B=K\setminus A$, $B'=B\cup\{z\}$, $p=|B|$, $e=|A|$, and
+\[
+ Q=\{y\in I:N(y)\subseteq B\},\qquad q=|Q|.
+\]
+Here $A$ is nonempty since $r\ge2$, and $N(x)\subseteq B$.
+Then $x\in Q$, $p\ge c$, and $1\le q\le p-1$ by strict Hall applied
+to $Q$ with $N(Q)\subseteq B\subsetneq K$.
+Hereafter a point sees a vertex if the two are adjacent in the augmented graph.
+All points on $P$ belong to $Q$. Indeed, if such a point sees an outside end
+in some forest retaining $P$, rotate it onto that end, cutting toward the
+chosen end of $P$ in $N'(x)$. The remaining prefix contradicts shortestness.
+
+Every rotation in the orbit changes edges
+only at clique vertices in $A$, since its new end is an outside end.
+Thus all edges at $B'$ are fixed. Each $y\in I\setminus Q$ has at least one
+forest neighbour in $A$ in every orbit member. In fact, take a member where
+an $A$-neighbour of $y$ is an outside end. Either the edge is used, or rotating
+onto that end exposes a forest neighbour of $y$ in $A$. The number of such
+neighbours is invariant by the fixed edges at $B'$.
+
+Call the points with one such neighbour caps, and those with two double points.
+Write $t$ for the number of double points. If $h=1$, every clique
+vertex of $P$ remains on that block throughout the orbit, so none belongs to
+$A$. Both ends of $P$ therefore belong to $B'$. Every vertex of $B'$ off
+$P$ has degree two, since an outside end would belong to $A$. For nontrivial
+$P$ the two distinct ends have degree one each. For singleton $P$ its unique
+vertex has degree zero. Either way the deficit from degree two is exactly two.
+If $h=0$, all of $B'$ has degree two. Thus the degree sum is $2(p+1)-2h$.
+Each of the $q-1$ points of $Q\setminus\{x\}$ contributes two, every cap
+contributes one, and double points contribute zero. The number of caps
+is therefore even. Denoting it by $2n$ gives $2(p+1)-2h=2(q-1)+2n$, whence
+\begin{equation}\label{counts}
+ n=p-q+2-h,\qquad m=q+2n+t,\qquad e=n+t+r .
+\end{equation}
+The last identity also follows by subtracting $p+r$ from $k$ using
+$r=k-m+2-h$ and $m=q+2n+t$.
+Fix a cap $y$ with forest neighbours $u\in B'$ and $v\in A$.
+Suppose it sees an outside end $a$. If $a$ is on another block, rotating
+onto $a$ while cutting $yu$ would expose $u$ as an outside end, contrary to
+$u\notin A$. If $a$ is on the same block towards $u$, then $a\ne u$ since
+$a\in A$. The edge $ya$ is unused and the required same-block cut is
+precisely $yu$, again impossible. In the third case $a$ is on the same block
+towards $v$, possibly $v$ itself. This direction leads to just one end.
+Thus each cap sees at most one outside end in each orbit member.
+
+\begin{lemma}\label{full}
+There is an orbit member with all $r$ outside blocks nontrivial.
+\end{lemma}
+\begin{proof}
+Maximize the number of nontrivial outside blocks. Suppose a singleton outside
+block $v$ remains. Any point $y$ adjacent to $v$ is outside and differs from $x$.
+If either forest neighbour of $y$ were internal, rotating $y$ onto $v$ and
+cutting at that neighbour would leave two nontrivial paths in place of a
+singleton and a nontrivial path. Thus $y$ lies on a block $u\,y\,w$ with just
+one point. Either $u$ or $w$ can be made a singleton by exchanging it with $v$.
+
+Starting at this maximizer allow only these exchanges. They preserve maximality.
+Let $U$ consist of all outside singletons attainable in this way, identifying
+a singleton with its vertex, and put $Y=\bigcup_{v\in U}R_v$.
+We show that $U\cup Y$ is a union of complete starting blocks.
+At any reachable state, if $v$ is a singleton and $y\in R_v$, the
+preceding argument puts $y$ on a one-point block whose two ends both
+belong to $U$, since either can be exchanged with $v$.
+If $R_v=\emptyset$ there is no exchange at $v$ and this assertion is vacuous.
+
+Induct on the length of an exchange sequence. Initially each block is its
+own starting block. After any number of exchanges the singleton and
+one-point positions have the same form, with the same point in each
+one-point position, and every changed clique entry has both its initial
+and its current value in $U$. Indeed the next exchange swaps two entries
+in $U$, so the assertion persists whether either entry has changed
+previously or not. Other blocks are untouched. For each $y\in Y$, use a
+sequence witnessing a singleton neighbour of $y$. Both ends at its
+one-point position lie in $U$ at that time and hence initially as well.
+Conversely, any vertex in $U$ that was not initially a singleton was first
+moved out of a one-point position by an exchange whose point saw a
+singleton, so that point belongs to $Y$. These facts prove the assertion,
+also when $Y$ is empty.
+Consequently $G[U\cup Y]$ has a spanning path with ends in $U$, by joining
+these blocks in the clique (allow a singleton path).
+
+The remaining graph belongs to $\mathcal S_c$, since no remaining point loses
+a neighbour. Indeed $N(I\setminus Y)\subseteq K\setminus U\subsetneq K$
+by definition of $Y$ and nonemptiness of $U$. It contains $x$ and has a Hamiltonian path by minimality since $U$ is nonempty. Strict
+Hall on $I\setminus Y$ gives $|K\setminus U|\ge |I\setminus Y|+1$.
+If this path has a clique end, append the removed path there. Otherwise it has
+a clique-clique edge by the vertex counts, and we insert the removed path
+into that edge. Either construction is a contradiction.
+\end{proof}
+
+\section{Counting at the outside ends}
+Use Lemma~\ref{full}. There are $2r$ distinct outside ends, all in $A$.
+Together their rows contain at most $2n$ incidences from caps, none from $Q$,
+and at most $2rt$ from double points. Applying the degree lower bound first
+to the points other than double points and then to all points gives
+\begin{align}
+ c(m-t)&\le(c+1)(k-2r)+2n,\label{cap}\\
+ cm&\le(c+1)(k-2r)+2n+2rt.\label{all}
+\end{align}
+
+There is an extra restriction if $h=1$ and $p=c$. In this case every point
+of $Q$ sees all of $B'$. Take an ordinary clique end $v$ of $P$, which exists
+since $\{z\}$ is impossible. No cap sees $v$. Otherwise rotate it onto $v$
+cutting at its $B'$-neighbour. That neighbour and the opposite end of $P$
+(still $v$ for a singleton) would be ends in $N'(x)$ on different blocks, violating the two-block observation.
+Thus the cap counts on the rows of $B\setminus\{v\}$ are at most $c+1-q=n$,
+and on $A$ at most $c-q=n-1$ by comparison with $R_v$, which contains $Q$.
+Of the $e$ rows in $A$, the $2r$ outside ends contribute at most $2n$
+cap incidences in total by the cap property. The remaining $e-2r=n+t-r$
+rows by \eqref{counts} contribute at most $n-1$ each. Counting the caps gives
+\[
+ 2cn\le(c-1)n+(n-1)(n+t-r)+2n,
+ \qquad\text{so}\qquad (n-1)(t-r)\ge n(q-1).
+\]
+In particular
+\begin{equation}\label{special}
+ h=1,\ p=c\quad\Longrightarrow\quad t\ge r.
+\end{equation}
+
+\section{A cross-distance estimate}
+Set
+\[
+ a=k-2c,\quad b=m-2c=a-s,\quad j=p-c,\quad w=e-p=a-2j,
+ \qquad D=(c+1)k-cm=k+cs .
+\]
+Here $1\le a$, $j\ge0$, and the total excess $\sum_{y\in I}(d(y)-c)$
+is at most $D$. Put $L=\max(0,c-s-1)$. For each degree $d$ we have
+\[
+ d(k-d)=c(k-c)+(d-c)(k-c-d)\ge c(k-c)-L(d-c)
+\]
+since $d\le m-1$ by Lemma~\ref{rangelem}. Summing over all points counts the sum of distances over
+unordered pairs of rows. Therefore
+\begin{equation}\label{plot}
+ 0\ge 2mc(k-c)-2LD-ck(k-1)=ck(b-s-1)+2D\min(c,s+1).
+\end{equation}
+Indeed $L=c-\min(c,s+1)$, $m=k-s$ and $D=k+cs$.
+Since $ck>0$ and $D\min(c,s+1)>0$, we get $b<s+1$,
+hence $b\le s$ by integrality.
+
+For $y\notin Q$, let $\alpha,\beta$ be its degrees into $B,A$ respectively.
+Its contribution to distances over $B\times A$ equals
+\[
+ e\alpha+p\beta-2\alpha\beta
+ =\tfrac12 d(k-d)-\tfrac18w^2+
+ \tfrac12(\alpha-\beta+w/2)^2.
+\]
+Each point in $Q$ contributes $ed(y)\ge ec$, so their total is at least
+$ceq$. Each of the $pe$ distances is at most $c$. Multiplying by eight,
+discarding nonnegative squares, then using $k-c-d\ge-L$ and $d-c\ge0$, gives
+\begin{align*}
+ 8cpe&\ge8ceq+\sum_{y\notin Q}[4d(y)(k-d(y))-w^2]\\
+ &=8ceq+(m-q)[4c(k-c)-w^2]+4\sum_{y\notin Q}(d(y)-c)(k-c-d(y))\\
+ &\ge8ceq+(m-q)[4c(k-c)-w^2]-4L\sum_{y\notin Q}(d(y)-c)\\
+ &\ge8ceq+(m-q)[4c(k-c)-w^2]-4LD .
+\end{align*}
+The last inequality uses $L\ge0$ and the excess bound on all points.
+Let $Z=2mc(k-c)-2LD-ck(k-1)$ and $M_0=\min(c,s+1)$.
+Subtracting $8cpe$ from the final expression gives, successively,
+\begin{align*}
+ &4mc(k-c)-4LD-8cpe-mw^2+q[8ce-4c(k-c)+w^2]\\
+ &\quad=2Z+2ck(k-1)-2c(k^2-w^2)-mw^2+q(2c+w)^2\\
+ &\quad=2ck(b-s-1)+4DM_0-2ck-bw^2+q(4c^2+4cw+w^2)\\
+ &\quad=2ck(b-s-2+q)+4DM_0+2cq(2w-a)+(q-b)w^2\\
+ &\quad=2ck(t-s+2-2h+2j)+4DM_0+2cq(a-4j)+(q-b)w^2 .
+\end{align*}
+Here $4pe=k^2-w^2$, $e=(k+w)/2$, $m=2c+b$, and \eqref{plot}
+evaluates $Z$. The last step uses \eqref{counts}. Collecting terms yields
+\begin{align}
+ 0&\ge (m-q)\big[4c(k-c)-w^2\big]-4LD-8ce(p-q)\notag\\
+ &=2ck(t-s+2-2h)+4D\min(c,s+1)\notag\\
+ &\hspace{12mm}+4cj(k-2q)+2caq+(q-b)w^2 .\label{cross}
+\end{align}
+For the expansion use $8ce-4c(k-c)+w^2=(2c+w)^2$ and
+$t=b+q-2j-4+2h$.
+
+\section{Eliminating the parameters}
+\subsection*{Two more necessary inequalities}
+For $v\in A$ and $u\in B$, the set $R_u\cap Q$ is disjoint from $R_v$.
+The distance bound gives $|R_v\setminus R_u|\le c-|R_u\cap Q|$.
+The row bound gives $|R_v\cap R_u|\le c+1-|R_u\cap Q|$.
+Adding and averaging over $u$ gives $|R_v|\le1+2c(p-q)/p$ since
+$\sum_{u\in B}|R_u\cap Q|\ge cq$. Summing the $p$ ordinary row bounds
+on $B$ and the $e$ improved bounds on $A$ gives
+\begin{equation}\label{rows}
+ cm\le(c+1)p+e(1+2c(p-q)/p).
+\end{equation}
+
+We can now apply Lemma~\ref{upper} in Appendix~\ref{forestbound}.
+Together with $k\ge2c+1$, its conclusion $k\le4c-5$ excludes
+$c=1,2$. In the remaining cases we have $a<2c$.
+
+\subsection*{The finite range}
+\begin{fact}\label{finite}
+For each $3\le c\le11$ no tuple survives the following scan.
+\end{fact}
+\begin{proof}
+The accompanying standard Python program \texttt{verify.py} uses exact
+integer operations. By \eqref{range}, loop over $2c+1\le k\le4c-5$ and
+$c+2\le m\le k-1$. Reject pairs violating \eqref{plot}. Both choices
+$h=0,1$ are included. Since $N(x)\subseteq B$ and $A\ne\emptyset$,
+$c\le p\le k-1$. Strict Hall on $Q$ gives $1\le q\le p-1$.
+By \eqref{counts}, $t=m-2p+q-4+2h\ge0$, so the lower limit for $q$
+can be raised to $\max(1,2p+4-2h-m)$. All other variables are determined.
+For clarity, the following table gives the rejection tests in evaluation order,
+where $C=(c+1)(k-2r)+2n$.
+\begin{center}\small
+\begin{tabular}{ll}
+\hline
+Reject if & Source\\\hline
+$2mc(k-c)-2LD>ck(k-1)$ & \eqref{plot}\\
+$h=1,\ p=c,\ t<r$ & \eqref{special}\\
+$C<c(m-t)$ & \eqref{cap}\\
+$C+2rt<cm$ & \eqref{all}\\
+$pcm>p((c+1)p+e)+2ce(p-q)$ & \eqref{rows}, $p>0$\\
+$(m-q)(4c(k-c)-w^2)>4LD+8ce(p-q)$ & \eqref{cross}\\\hline
+\end{tabular}
+\end{center}
+Running \texttt{python verify.py} returns zero survivors for each of
+$3,4,5,6,7,8,9,10,11$. Every minimal counterexample in this range
+would give a surviving tuple, a contradiction.
+\end{proof}
+
+\subsection*{The unbounded range}
+Assume henceforth $c\ge12$. If $s\ge c$, then $L=0$ in \eqref{plot}
+gives $b\le(a^2-k)/(2(c+a))<2c/3$, using $a<2c$.
+
+First \eqref{cap} and \eqref{all} simplify, respectively, to
+\begin{align}
+ c(s+4-2h-t)&\le4c+2b-s-q-t-4+2h,\label{one}\\
+ c(s-2h)&\le2b-s-q-4+2h+(2r-1)t.\label{two}
+\end{align}
+Indeed $k-2r+2n=4c+2b-s-q-t-4+2h$.
+From \eqref{one}, $c(s-2h-t)\le s-t-5+2h$.
+If $s-2h-t\ge0$, the right side is at most $s-2h-t-1$,
+which is impossible. Thus
+\begin{equation}\label{low}
+ t\ge s+1-2h,\qquad q\ge s-b+2j+5-4h\ge 2j+1 .
+\end{equation}
+
+\begin{lemma}\label{half}
+We have $2q\le k$.
+\end{lemma}
+\begin{proof}
+With $\delta=p-q$ and $H=s+k/c$, \eqref{rows} yields
+\[
+ cm\le(c+1)p+e(1+2c\delta/p),\qquad p(e-H)\le2e\delta.
+\]
+By \eqref{counts} and \eqref{low},
+$e=\delta+2-h+t+r\ge\delta+2s+1$, so $e\ge2s+2$.
+Since $a=b+s\le2s$ and $c\ge12$, we have $k/c=2+a/c\le2+2s/c\le2+s/6$.
+Thus $H\le s+2+2s/c<2s+2$ because $s>0$.
+If $2q>k$, then $2\delta<p-e$, so
+$p(e-H)\le 2e\delta<e(p-e)$, giving $e^2<pH$. As $e-H>0$ and $H>0$,
+\[
+ e^2(e-H)<pH(e-H)\le 2He\delta\le2He(e-2s-1).
+\]
+Dividing by $e>0$ and collecting terms gives
+\[
+ e^2-3He+2H(2s+1)<0
+\]
+since $p(e-H)\le2e(e-2s-1)$. The discriminant is
+$H(9k/c-7s-8)$, negative for $s\ge2$ since $k/c\le2+s/6$.
+For $s=1$ we have $H\le19/6$. The quadratic is positive for $e\ge7$
+(it is at least $e^2-19e/2+19$). For $4\le e\le6$,
+$p\le2e(e-3)/(e-19/6)\le 12e/5$, where the second inequality reduces to $e\ge4$.
+Thus $k=p+e\le17e/5<25$, contradicting $k\ge2c+1$.
+\end{proof}
+
+Put $b_+=\max(0,b)$ and
+\[
+ M=4D\min(c,s+1)-b_+a^2 .
+\]
+If $w<0$ then $2j>a$ and \eqref{low} gives $q>b$.
+Otherwise $0\le w\le a$. Thus $(q-b)w^2\ge-b_+a^2$ in either case.
+For $s<c$, using $a\le2s$ and $b\le s$ gives
+\begin{equation}\label{M}
+ M\ge4s^2(c-s)+4cs+4k(s+1)>0.
+\end{equation}
+For $s\ge c$, $M\ge4c^3-(2c/3)(2c)^2>2ck$.
+By Lemma~\ref{half} the terms $4cj(k-2q)$ and $2caq$ are nonnegative.
+Consequently \eqref{cross} forces $t-s+2-2h<0$.
+The integral bounds $s+1-2h\le t\le s-3+2h$ from
+\eqref{low} and this strict inequality exclude $h=0$.
+Substitution into \eqref{counts} and \eqref{cross} gives
+\[
+ h=1,\qquad t=s-1,\qquad q=s-b+2j+1,\qquad M\le2ck.
+\]
+In particular $s<c$. If $j=0$, \eqref{special} would force
+$t\ge r=s+1$, contradicting $t=s-1$. Hence $j\ge1$.
+
+If $s\ge3$, \eqref{two} with $r=s+1$, $b\le s$ and $q\ge1$ gives
+$c(s-2)\le s-3+(2s+1)(s-1)=2s^2-4$.
+Hence $c\le2s+4+4/(s-2)\le2s+8$.
+If $c\le2s+2$, \eqref{M} already gives $M>2ck$.
+Otherwise $k\le2c+2s<3c$ and $c-s>c/2$, so
+\[
+ M-2ck\ge4s^2(c-s)+4cs-2k(c-2s-2)
+ >c(2s^2+4s-36).
+\]
+For $s\ge4$ this is positive. For $s=3$, $c\ge12$ gives
+$4s^2(c-s)\ge27c$, and $27c+12c>36c$ gives the same contradiction.
+
+It remains that $s=1$ or $2$. If $a\ge2$, then
+$2j(k-2q)+aq\ge2(k-2q)+2q\ge k$, contradicting \eqref{cross}
+since $M>0$. If $a=1$, then $k=2c+1$, $b=1-s$, $q=2s+2j$.
+The same contradiction follows if $(2j-1)(k-2q)\ge q$.
+For $j\le s$ this holds since $q\le8$ and $k\ge25$.
+For $j\ge s+1$ it holds whenever $k-2q\ge2$, since $4j-2\ge2s+2j$.
+By Lemma~\ref{half} and oddness of $k=2c+1$, the only remaining
+possibility is $k-2q=1$, i.e.\ $q=c$. Here
+\[
+ (q-b)w^2\ge c(c-5)^2\ge 2c^2=2cq,
+\]
+because $w=1+2s-c$ and $c\ge12$. This supplies even the full $2cq$
+needed to replace $a=1$ by $a=2$ in the positive term of \eqref{cross}.
+Indeed the remaining $4D\min(c,s+1)$ is strictly positive.
+This finishes the proof of Theorem~\ref{main}. \hfill$\square$
+
+
+\paragraph{Role of the threshold.}
+The structural argument, including \eqref{rows}, requires only $c\ge1$ and does not use the upper bound on $k$.
+In the analytic argument $c\ge12$ gives $2/c\le1/6$ and $k\ge25$
+in Lemma~\ref{half}. It also gives $(4/3)c^3>8c^2>2ck$ when $s\ge c$,
+$c-s\ge3c/4$ when $s=3$, the bound $k\ge25$ in the last small cases,
+and $(c-5)^2\ge2c$ since $(c-5)^2-2c=c(c-12)+25$.
+
+\subsection*{Lean formalization}
+The accompanying Lean~4 development uses finite sets of labels for the
+two parts, with distinct tags for clique vertices and points. A Hamiltonian
+path is a permutation of the vertex list with adjacent consecutive entries.
+An induced tree is built from a singleton by adding one leaf at a time.
+This describes precisely the nonempty induced trees, by successive leaf
+deletion. The theorem \texttt{Split199.wow199\_split} in \texttt{Final.lean}
+takes the graph, its positive connectivity, a nonempty clique, connectedness
+and the induced-tree bound as data and hypotheses. It includes the finite
+check and both low-connectivity cases.
+
+The formal proof uses a different order for some reductions.
+It adds cross edges while preserving nontraceability and proves the
+degree-sum bound for missing edges by reversing a path segment.
+It derives strict Hall and the bounds $2c+1\le k$ and $c+2\le m<k$
+before applying the forest argument. The counts with each possible
+omitted point give $d(x)\le m-1$. The remaining bound $k\le4c-5$
+then follows from the forest inequalities without assuming that bound
+in advance. Lemma~\ref{upper} follows this argument
+(\texttt{upper\_range} in \texttt{Upper.lean}).
+
+\appendix
+\section{Reductions for a smallest counterexample}\label{appendix}
+We give proofs of the inputs from Torcivia \cite{T}. The labels in typewriter
+font refer to the source files specified in the bibliography. In this appendix
+$c$ is the class parameter denoted by $\kappa$ there. It need not equal the
+connectivity. We also derive the two low-connectivity cases here.
+
+\subsection{Translation and deletion}
+As in \texttt{sp-class}, $\mathcal S_c$ consists of split graphs with a fixed
+partition, $k\ge1$, point degrees at least $c$, row sizes at most $c+1$
+and pairwise row distances at most $c$, where $c\ge1$.
+
+\begin{lemma}[\texttt{sp-translate}]
+For a split graph with $k\ge1$,
+\[
+ \operatorname{tree}(G)=\max\{1,\ 1+\max_u|R_u|,\ 
+ 2+\max_{u\ne v}|R_u\D R_v|\},
+\]
+omitting the last entry if $k=1$. If $G$ is not complete, then
+$\kappa(G)=\min_{x\in I}d(x)$. Every member of $\mathcal S_c$ is connected
+and satisfies $\operatorname{tree}(G)\le\kappa(G)+2$. Conversely a graph
+satisfying this hypothesis with $\kappa(G)=c\ge1$ belongs to $\mathcal S_c$.
+\end{lemma}
+\begin{proof}
+A tree meets the clique in at most two vertices, since three form a triangle.
+If it misses the clique it is a singleton. With one clique vertex $u$ it is
+contained in the star on $\{u\}\cup R_u$. With two clique vertices $u,v$
+each other vertex must see exactly one of them by connectivity and acyclicity.
+Both full constructions are induced trees, proving the formula.
+For a noncomplete graph every point has a nonneighbour, so deleting
+its neighbourhood disconnects the graph. Conversely if a separator leaves
+a clique vertex, all surviving clique vertices are in one component and a
+point in another has lost all its neighbours. A separator containing $K$
+already has size at least every point degree. This proves the connectivity
+formula, including disconnected graphs with connectivity zero.
+In the class, all points meet the clique, giving connectivity. For a
+noncomplete member the two formulas give the required bound, and for a
+complete member the tree order is at most two. Conversely the tree formula
+bounds the rows and distances, and minimum degree is at least connectivity.
+\end{proof}
+
+\begin{lemma}[\texttt{sp-closed}(a),(c)]\label{closed}
+If $G\in\mathcal S_c$, then $G-x\in\mathcal S_c$ for $x\in I$ and
+$m\ge2$. Also $G[S\cup X]\in\mathcal S_c$ whenever
+$\emptyset\ne X\subseteq I$ and $N(X)\subseteq S\subseteq K$.
+Both partitions are induced by the original partition.
+\end{lemma}
+\begin{proof}
+Both operations preserve all neighbours of each remaining point, and
+the row sizes and row distances cannot increase on restriction.
+\end{proof}
+
+\subsection{Closure and strict Hall}
+For a balanced bipartite graph with parts of order $l\ge2$, adding a missing
+cross edge whose degree sum is at least $l+1$ preserves Hamiltonicity in
+both directions. Indeed, if a new Hamiltonian cycle uses that edge, deleting
+it gives an old spanning path $a_1b_1\cdots a_lb_l$ with the added edge
+$a_1b_l$. The indices $i$ with $a_1b_i$ present and those with $a_ib_l$
+present overlap by the degree sum. Replacing $a_ib_i$ by these two edges
+closes the two pieces into a cycle. Repeating until no addition is possible
+gives a closure. In particular if all missing cross edges meet the threshold,
+the closure is complete bipartite and the original graph has a Hamiltonian
+cycle.
+
+\begin{lemma}[\texttt{sp-hall}]
+For $G\in\mathcal S_c$, $c\ge1$, and $\emptyset\ne A_0\subsetneq K$,
+put $X=\{x\in I:N(x)\subseteq A_0\}$. Then $|X|\le|A_0|$, and equality
+implies traceability. If $G$ is nontraceable, then $|N(S)|\ge |S|+1$
+for every nonempty $S\subseteq I$ with $N(S)\ne K$.
+\end{lemma}
+\begin{proof}
+For $u\in A_0$ compare its row with any row outside $A_0$, which misses
+$X$. The distance bound gives $|R_u\cap X|\le c$. Therefore
+$c|X|\le\sum_{x\in X}d(x)=\sum_{u\in A_0}|R_u\cap X|\le c|A_0|$.
+In equality, writing $l=|X|$, the bipartite graph between $X$ and $A_0$
+is $c$-regular. The $c$ entries in $X$ exhaust the distance to every outside
+row. All rows therefore agree off $X$, and $I\setminus X$ consists of
+at most one point by the row bound and positive point degrees. If present,
+it sees all of $K$. Counting unordered pairs of rows in $A_0$ separated by
+each point of $X$ gives $lc(l-c)\le c\binom l2$, whence $c\le l\le2c-1$.
+If $l=1$, the unique cross edge gives a spanning path of $X\cup A_0$
+ending in $A_0$. If $l\ge2$, then $2c\ge l+1$ and the closure argument
+gives a Hamiltonian cycle on $X\cup A_0$. Break it at an edge to get
+such a path. In either case append the optional universal point, then
+all remaining clique vertices.
+Finally take $A_0=N(S)$ and use $S\subseteq X$ and the exclusion of equality.
+\end{proof}
+
+\subsection{The range used in the proof}
+\begin{lemma}[Parts of \texttt{sp-range}]\label{rangelem}
+Let $c\ge1$ and let $G$ be a nontraceable member of $\mathcal S_c$ of
+minimum order. Then $k\ge2c+1$, $c+2\le m\le k-1$ and
+$c\le d(x)\le m-1$ for every point.
+Deleting any point gives a traceable graph.
+\end{lemma}
+\begin{proof}
+A clique is traceable, as is a clique with one point of positive degree.
+Thus $m\ge2$ and point deletion gives traceability by \texttt{sp-closed}
+and minimality. Throughout, double counting gives
+\[
+ \sum_x d(x)\le(c+1)k,\qquad
+ \sum_x d(x)(k-d(x))=\sum_{\{u,v\}\subseteq K}|R_u\D R_v|
+ \le ck(k-1)/2 .
+\]
+As $(d-c)(k-d)\ge0$, we have $ck\le cd+d(k-d)$ for every point.
+Consequently $m\le c+1+(k-1)/2$. For $k\ge2c$ this gives $m\le k$
+by integrality. For $k<2c$, $cm\le(c+1)k$ gives $m<k+2$.
+Thus in all cases $m\le k+1$.
+
+\paragraph{Lower bound on $k$ and $m$ (\texttt{sp-pair}, \texttt{sp-count}, Claims 1--2).}
+Use a balanced bipartite graph of part size $l=k+1$, with parts
+$K\cup\{z\}$ and $I$ together with $l-m$ dummy vertices. Keep the original
+cross edges and make $z$ and all dummies universal to the opposite part.
+A Hamiltonian cycle would give a spanning path after removing $z$ and
+replacing every internal dummy by a clique edge between its two neighbours,
+dropping any terminal dummies. Thus the closure is incomplete.
+Choose a missing pair $u,x$ in the closure of maximum degree sum. Both
+vertices are original. Write their closure degrees as $k-\tau$ and $r_0+1$,
+respectively, and put $M=m-1-\tau$. The closure condition gives
+$c\le r_0\le\tau$, and the dummy neighbours of $u$ give $M\ge0$.
+Each of the $k-r_0$ clique nonneighbours of $x$ has closure degree at most
+$k-\tau$ by maximality, hence original row size at most $M$.
+If $M=0$, comparison with an empty row bounds every row by $c$, so
+$cm\le cr_0\le c(m-1)$, impossible. Thus $1\le M\le m-1-c$ and $m\ge c+2$.
+
+Using $\min(M,c+1)$ for these small rows and $c+1$ elsewhere,
+increasing $r_0$ to $\tau$ can only enlarge the bound. Hence
+\[
+ cm\le(k-\tau)M+\tau(c+1)=cm+f(M),\qquad
+ f(M)=M^2+(k-m-c)M+m-1-c .
+\]
+On $[1,m-1-c]$ the convex quadratic is bounded above by the larger
+endpoint value, namely the larger of $k-2c$ and $(m-1-c)(k-2c)$.
+Thus $k\ge2c$ and $m\le k$ as above.
+If $k=2c$, at least one of the $r_0$ original clique vertices adjacent
+to $x$ in the closure is not universal there. Otherwise all $\tau+1$
+points missing $u$ have closure degree at most $r_0+1$ by maximality,
+so see only those $r_0$ clique vertices and $z$. Their original neighbourhood
+is proper and of size at most $r_0\le\tau$, contradicting strict Hall.
+A nonuniversal one misses some point of closure degree at least $c+1$,
+so its original row size is at most $l-(c+1)-(l-m)=m-c-1\le c-1$.
+As $M\le c-1$, the preceding sum bound improves by two even after
+increasing $r_0$ to $\tau$. Thus $f(M)\ge2$, contradicting the zero
+endpoint values.
+
+\paragraph{Point degrees and the strict upper bound on $m$ (Claims 5--6).}
+Fix $y\in I$. By minimality after point deletion, close a Hamiltonian path
+of $G-y$ through $z$ and remove the clique edges as in Section~2.
+The two-block observation applies with $y$ omitted, since its proof
+requires only nontraceability. At most two free slots (degree deficits
+from two) lie in $N'(y)$, since each block has two. Hence the forest
+degree sum there is at least $2(d(y)+1)-2$ and at most $2(m-1)$.
+This proves $d(y)\le m-1$.
+If $m=k$, the concave function $(c-1)d+d(k-d)$ has value $c(k-1)$
+at both endpoints $c,k-1$ of the degree interval. Summing its lower
+bound and using the two double counts gives
+$kc(k-1)\le(c-1)(c+1)k+ck(k-1)/2$. Thus $k-1\le2c-2/c<2c$,
+contradicting $k\ge2c+1$.
+
+\end{proof}
+
+\subsection{The clique bound from the forest inequalities}\label{forestbound}
+\begin{lemma}\label{upper}
+Let $c\ge1$ and let $G$ be a nontraceable member of $\mathcal S_c$
+of minimum order. Then $k\le4c-5$.
+\end{lemma}
+\begin{proof}
+Lemma~\ref{rangelem} and strict Hall give all the hypotheses used
+in Sections~2--4 and in the derivation of \eqref{rows}. In particular
+$s=k-m\ge1$, $c\le p<k$ and $1\le q\le p-1$.
+Suppose $k\ge4c-4$. Put $d_0=2m-k=k-2s$ and $\delta=p-q\ge1$.
+
+\paragraph{The distance bound.}
+By \eqref{plot}, $b\le s$. Substituting \eqref{counts} and $r=s+2-h$
+in \eqref{cap} gives
+\[
+ c(s-2h-t)\le2b-s-q-t-4+2h\le s-2h-t-1,
+\]
+where the last step uses $q\ge1$ and $h\le1$. Since $c\ge1$,
+we have $t\ge s+1-2h$. Consequently \eqref{counts} gives
+\[
+ q=2p+4-2h+t-m\ge2p-d_0+1,\qquad
+ d_0\ge p+\delta+1\ge c+2.
+\]
+Also $k\le2c+2s$ by $b\le s$. If $s\le c-2$, then $k\ge4c-4$
+forces $s=c-2$, $k=4c-4$ and $b=s$. Now $c\ge3$ and \eqref{plot}
+gives $ck\ge2D(c-1)$, impossible since $D=k+cs>2c$.
+Thus $s\ge c-1$, so $L=0$. Dividing \eqref{plot} by $c>0$
+and substituting $2m=k+d_0$ yields
+\[
+ d_0(k-c)\le k(c-1),\qquad 3k\le c(c+2),
+\]
+the second inequality following from $d_0\ge c+2$ and $k>c$.
+For $c=1$ this contradicts $k\ge2c+1$. For $2\le c\le8$,
+$c(c+2)\le12c-16$ by $(c-2)(8-c)\ge0$, whereas $3k\ge12c-12$.
+Hence $c\ge9$.
+
+\paragraph{The row bound.}
+Since $k\ge4c-4$, we have
+$4c(k-c)-3k(c-1)=c(k-4c+4)+3k-4c>0$.
+Thus $3d_0\le4c$, and $p\le d_0-2$ gives $2p\le k$.
+It follows that $k\le2e$, and $2(m-p)=e+d_0-p\ge e$.
+Multiplying \eqref{rows} by $p$ and subtracting $cp^2$ gives
+\[
+ pce/2\le pc(m-p)\le pk+2ce\delta\le2pe+2ce\delta.
+\]
+Dividing by $e/2>0$ yields $p(c-4)\le4c\delta$.
+If $k\ge5c$, then $k/(k-c)\le5/4$, so $4d_0\le5(c-1)$.
+This gives $4\delta\le4(d_0-p-1)\le c-9$, contradicting
+$c(c-4)\le p(c-4)\le4c\delta$. Hence $k<5c$.
+
+\paragraph{The cross distances.}
+We have $s-b=2c-d_0\ge2c/3$ and $q\ge2c-d_0+1$.
+If $t<s$, the lower bound on $t$ forces $h=1$ and $t=s-1$.
+The first cap inequality above then gives
+$-c\le-2(s-b)-q-1<-c$. Thus $t\ge s$.
+In \eqref{cross} the terms containing $t-s+2-2h$, $j$ and $a$
+are nonnegative since $h\le1$, $2q\le2p\le k$, $j\ge0$ and $a\ge1$.
+As $\min(c,s+1)=c$, it follows that
+\[
+ 4Dc\le(b-q)w^2.
+\]
+But $0\le w=k-2p\le3c$ and
+\[
+ 2(b-q)=k+d_0-4c-2q\le k+3d_0-8c-2<c
+\]
+by $k<5c$ and $3d_0\le4c$. Hence $(b-q)w^2\le9c^3/2$.
+On the other hand $s=(k-d_0)/2\ge4c/3-2$ gives
+\[
+ 4Dc=4ck+4c^2s\ge4c(k-2c)+16c^3/3>9c^3/2,
+\]
+a contradiction.
+\end{proof}
+
+For $c=1,2$, Lemmas~\ref{rangelem} and~\ref{upper} would give
+$2c+1\le k\le4c-5$, an empty interval. Thus every member of
+$\mathcal S_1$ or $\mathcal S_2$ is traceable.
+
+\clearpage
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{WOW} E. DeLaVi\~na, \emph{Written on the Wall II},
+Conjectures of Graffiti.pc, University of Houston--Downtown, Conjecture 199.
+
+\bibitem{T} D. Torcivia, \emph{Induced trees, connectivity and Hamiltonian paths:
+progress on Graffiti Conjecture 199}, preprint, repository
+\texttt{github.com/davidtorcivia/conjecture-199}, files
+\texttt{paper/sec\_split.tex} and \texttt{paper/app\_split.tex}.
+\bibitem{Y} P.-C. Ye, \emph{Conjecture 199 of Written on the Wall II for
+split graphs of connectivity 12, 13 and 14}, unpublished manuscript.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,47 @@
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Checking A A
+Checking A Finite
+Checking B B
+Checking B Counts
+Checking C Exchange
+Checking C Distances
+Checking C Ends
+Checking D Initial
+Checking D Main
+Checking D Theorem
+Checking E Closure
+Checking E Hall
+Checking E Lower
+Checking E Upper
+Checking E Final
+Checking E Audit
+'Split199.no_admissible_tuple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.no_admissible_tuple_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.Step.preserves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.two_blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.outside_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.cap_property' depends on axioms: [propext, Quot.sound]
+'Split199.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.plot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.cross' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.cap_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.special_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.protected_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.extremal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.data_of_forest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.traceable_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.closed_edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.strict_hall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.lower_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.upper_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.sp_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.low_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.low_connectivity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Split199.wow199_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+Split199.wow199_split (G : Split199.SplitGraph) (c : ℤ) (hc : 1 ≤ c) (k : G.K.Nonempty)
+  (connected : Split199.ConnectedOn G G.K G.I) (conn : Split199.Connectivity G c) (tr : Split199.TreeBound G c) :
+  Split199.Traceable G
+All modules compiled.

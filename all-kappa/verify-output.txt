@@ -1,0 +1,10 @@
+Polynomial identities passed
+c= 3  survivors=0
+c= 4  survivors=0
+c= 5  survivors=0
+c= 6  survivors=0
+c= 7  survivors=0
+c= 8  survivors=0
+c= 9  survivors=0
+c=10  survivors=0
+c=11  survivors=0
